@@ -60,7 +60,7 @@ static prim_value_t::List to_list(const prim_value_t& primVal) {
         [](const prim_value_t::Map& map) -> prim_value_t::List {
             auto res = prim_value_t::List();
             res.reserve(map.size());
-            for (auto [key, val]: map) {
+            for (const auto& [key, val]: map) {
                 res.push_back(new prim_value_t(prim_value_t::List{key, val})); // no need for any deepcopy
                                                                                // apparently...
             }

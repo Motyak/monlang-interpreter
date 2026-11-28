@@ -286,7 +286,7 @@ static void reportCallStack(
     }
 
     for (int i = fixedCallStack.size() - 1; i >= 0; --i) {
-        auto [fnName, tokenLocation] = fixedCallStack[i];
+        const auto& [fnName, tokenLocation] = fixedCallStack[i];
         std::cerr << "    at " << fnName << "(" << tokenLocation << ")\n";
     }
 }

@@ -41,7 +41,7 @@ static value_t deepcopy(prim_value_t* primValPtr) {
         },
         [](const prim_value_t::Map& map) -> value_t {
             prim_value_t::Map newmap;
-            for (auto [key, val]: map) {
+            for (const auto& [key, val]: map) {
                 newmap[deepcopy(key)] = deepcopy(val);
             }
             return new prim_value_t{newmap};

@@ -351,7 +351,7 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
             /* add additional fields if any, and init them with default val */
             for (const auto& field: structdef.fields) {
                 unless (field.pair) continue;
-                auto [field_type, field_name] = *field.pair;
+                const auto& [field_type, field_name] = *field.pair;
                 unless (field_name.name[0] == '_') continue;
                 fields.push_back(
                     struct_value_t::Field{

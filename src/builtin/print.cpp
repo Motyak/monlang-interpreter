@@ -165,7 +165,7 @@ static void print(const type_value_t& type_val, std::ostream& out, bool shouldQu
         if (std::holds_alternative<struct_value_t*>(unwrapped)) {
             auto struct_val = *std::get<struct_value_t*>(unwrapped);
             out << type_val.typeTag << "{";
-            LOOP for (auto [_type, _name, field_value]: struct_val.fields) {
+            LOOP for (const auto& [_type, _name, field_value]: struct_val.fields) {
                 if (!__first_it) {
                     out << ", ";
                 }
@@ -187,7 +187,7 @@ static void print(const struct_value_t& struct_val, std::ostream& out) {
     // printing mystruct{} allows to distinguish between a monofield struct and a type alias
     // ; furthermore, since it also prints optional fields it wouldn't make sense to surround with parentheses
     out << struct_val.type << "{";
-    LOOP for (auto [_type, _name, field_value]: struct_val.fields) {
+    LOOP for (const auto& [_type, _name, field_value]: struct_val.fields) {
         if (!__first_it) {
             out << ", ";
         }

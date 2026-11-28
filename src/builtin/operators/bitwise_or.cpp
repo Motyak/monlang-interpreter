@@ -119,7 +119,7 @@ static value_t mergeMap(const Map& firstArgValue, const std::vector<FlattenArg>&
         ::activeCallStack.push_back(arg.expr);
         auto mapVal = builtin::prim_ctor::Map_(argValue);
         safe_pop_back(::activeCallStack); // arg.expr
-        for (auto [key, val]: mapVal) {
+        for (const auto& [key, val]: mapVal) {
             res[key] = val;
         }
     }
