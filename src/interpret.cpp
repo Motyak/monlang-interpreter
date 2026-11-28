@@ -197,8 +197,12 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
     std::string commonSubtype;
     {
         auto typeListLeftmost = subtypes.at(0);
-        commonSubtype = subtypes.size() == 1? typeListLeftmost
-                : calculateCommonSubtype(subtypes, {typeListLeftmost});
+        if (subtypes.size() == 1) {
+            commonSubtype = typeListLeftmost;
+        }
+        else {
+            commonSubtype = calculateCommonSubtype(subtypes, {typeListLeftmost});
+        }
     }
 
     if (commonSubtype == "") {
