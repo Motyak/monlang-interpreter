@@ -394,7 +394,7 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
     uint64_t i = 1;
     for (const auto& enumVal: enumdef.enumValues) {
         unless (enumVal.pair) continue;
-        auto [enumerator, enumerate] = *enumVal.pair;
+        const auto& [enumerator, enumerate] = *enumVal.pair;
         if (unique_enumerators.contains(enumerator.name)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&enumerator));
             throw InterpretError("enumerator already exist");
