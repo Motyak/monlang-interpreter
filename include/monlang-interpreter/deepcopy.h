@@ -9,6 +9,7 @@
 
 #include <utils/variant-utils.h>
 #include <utils/assert-utils.h>
+#include <utils/mem-utils.h>
 
 static value_t deepcopy(prim_value_t*);
 static value_t deepcopy(type_value_t*);
@@ -30,21 +31,21 @@ static value_t deepcopy(prim_value_t* primValPtr) {
     ASSERT (primValPtr != nullptr);
     return std::visit(overload{
         [](const prim_value_t::Str& str) -> value_t {
-            return new prim_value_t{str};
+            return new_ prim_value_t{str};
         },
         [](const prim_value_t::List& list) -> value_t {
             prim_value_t::List newlist;
             for (auto val: list) {
                 newlist.push_back(deepcopy(val));
             }
-            return new prim_value_t{newlist};
+            return new_ prim_value_t{newlist};
         },
         [](const prim_value_t::Map& map) -> value_t {
             prim_value_t::Map newmap;
             for (const auto& [key, val]: map) {
                 newmap[deepcopy(key)] = deepcopy(val);
             }
-            return new prim_value_t{newmap};
+            return new_ prim_value_t{newmap};
         },
         [primValPtr](prim_value_t::Byte) -> value_t {return primValPtr;},
         [primValPtr](prim_value_t::Bool) -> value_t {return primValPtr;},
@@ -55,7 +56,7 @@ static value_t deepcopy(prim_value_t* primValPtr) {
 }
 
 static value_t deepcopy(type_value_t* type_val) {
-    return new type_value_t{
+    return new_ type_value_t{
         type_val->typeTag,
         deepcopy(type_val->underlyingVal)
     };
@@ -72,14 +73,14 @@ static value_t deepcopy(struct_value_t* struct_val) {
             }
         );
     }
-    return new struct_value_t{
+    return new_ struct_value_t{
         struct_val->type,
         fields
     };
 }
 
 static value_t deepcopy(enum_value_t* enum_val) {
-    return new enum_value_t{
+    return new_ enum_value_t{
         enum_val->type,
         enum_val->ordinal,
         enum_val->enumerator,

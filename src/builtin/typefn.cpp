@@ -8,6 +8,7 @@
 
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
+#include <utils/mem-utils.h>
 
 #define unless(x) if (!(x))
 
@@ -15,17 +16,17 @@ extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
 
 static auto PRIM_TYPE = std::map<std::string, prim_value_t*>{
-    {"$nil", new prim_value_t{"$nil"}},
-    {"Bool", new prim_value_t{"Bool"}},
-    {"Int", new prim_value_t{"Int"}},
-    {"Float", new prim_value_t{"Float"}},
-    {"Str", new prim_value_t{"Str"}},
-    {"List", new prim_value_t{"List"}},
-    {"Map", new prim_value_t{"Map"}},
-    {"Lambda", new prim_value_t{"Lambda"}},
+    {"$nil", new_ prim_value_t{"$nil"}},
+    {"Bool", new_ prim_value_t{"Bool"}},
+    {"Int", new_ prim_value_t{"Int"}},
+    {"Float", new_ prim_value_t{"Float"}},
+    {"Str", new_ prim_value_t{"Str"}},
+    {"List", new_ prim_value_t{"List"}},
+    {"Map", new_ prim_value_t{"Map"}},
+    {"Lambda", new_ prim_value_t{"Lambda"}},
 };
 
-const value_t builtin::typefn __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::typefn __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -33,7 +34,7 @@ const value_t builtin::typefn __attribute__((init_priority(3000))) = new prim_va
         auto arg = args.at(0);
         auto argVal = evaluateValue(arg.expr, arg.env);
         auto type = builtin::typefn_(argVal);
-        return PRIM_TYPE.contains(type)? PRIM_TYPE.at(type) : new prim_value_t{type};
+        return PRIM_TYPE.contains(type)? PRIM_TYPE.at(type) : new_ prim_value_t{type};
     }
 }};
 

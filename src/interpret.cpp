@@ -48,7 +48,7 @@ std::map<std::string, std::vector<std::string>> type_table = {
 
 /* sentinel value to allow chained autovivification
    , through PassByRef notably */
-value_t SENTINEL_NEW_MAP = new prim_value_t();
+value_t SENTINEL_NEW_MAP = new_ prim_value_t();
 
 using Bool = prim_value_t::Bool;
 using Byte = prim_value_t::Byte;
@@ -158,7 +158,7 @@ static std::string calculateCommonSubtype(
 }
 
 void performStatement(const TypeDefinition& typedef_, Environment* env) {
-    static Symbol* STMT_TOKEN = new Symbol{};
+    static Symbol* STMT_TOKEN = new_ Symbol{};
     STMT_TOKEN->_tokenId = typedef_._tokenId;
     if (!top_level_stmt) {
         ::activeCallStack.push_back(STMT_TOKEN);
@@ -232,14 +232,14 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
             ::activeCallStack.push_back(STMT_TOKEN);
             throw InterpretError("underlying ctor isn't a Lambda");
         }
-        underlyingCtor = new prim_value_t::Lambda{std::get<prim_value_t::Lambda>(prim_val.variant)};
+        underlyingCtor = new_ prim_value_t::Lambda{std::get<prim_value_t::Lambda>(prim_val.variant)};
     }
     else if (BUILTIN_TABLE.contains(commonSubtype)) {
         auto val = BUILTIN_TABLE.at(commonSubtype);
         ASSERT (std::holds_alternative<prim_value_t*>(val));
         auto prim_val = *std::get<prim_value_t*>(val);
         ASSERT (std::holds_alternative<prim_value_t::Lambda>(prim_val.variant));
-        underlyingCtor = new prim_value_t::Lambda{std::get<prim_value_t::Lambda>(prim_val.variant)}; // TODO: waste of heap
+        underlyingCtor = new_ prim_value_t::Lambda{std::get<prim_value_t::Lambda>(prim_val.variant)}; // TODO: waste of heap
     }
     else SHOULD_NOT_HAPPEN();
 
@@ -253,12 +253,12 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
             auto underlyingVal = underlyingCtor->stdfunc(args);
             underlyingVal = rec_unwrap_typeval(underlyingVal); // no need to store intermediate type_value_t..
             //                                                    ..because we can find them in type table
-            return new type_value_t{typeTag, underlyingVal}; // deepcopy underlyingVal ? I think it's only..
+            return new_ type_value_t{typeTag, underlyingVal}; // deepcopy underlyingVal ? I think it's only..
             //                                                ..necessary in var/let stmt or in parameter binding
         }
     };
-    auto* val = new prim_value_t{lambdaVal};
-    auto* var = new value_t{val};
+    auto* val = new_ prim_value_t{lambdaVal};
+    auto* var = new_ value_t{val};
     env->symbolTable[typeTag] = Environment::Variable{var};
 
     // add type and subtypes to type_table
@@ -267,17 +267,17 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
 
 static value_t type_default_val(const std::string& type) {
     if (type == "_") return nil_value_t();
-    if (builtin::op::is_(type, "Byte")) return new prim_value_t{prim_value_t::Byte(0)};
-    if (builtin::op::is_(type, "Int")) return new prim_value_t{prim_value_t::Int(0)};
-    if (builtin::op::is_(type, "Float")) return new prim_value_t{prim_value_t::Float(0)};
-    if (builtin::op::is_(type, "Str")) return new prim_value_t{prim_value_t::Str()};
-    if (builtin::op::is_(type, "List")) return new prim_value_t{prim_value_t::List()};
-    if (builtin::op::is_(type, "Map")) return new prim_value_t{prim_value_t::Map()};
+    if (builtin::op::is_(type, "Byte")) return new_ prim_value_t{prim_value_t::Byte(0)};
+    if (builtin::op::is_(type, "Int")) return new_ prim_value_t{prim_value_t::Int(0)};
+    if (builtin::op::is_(type, "Float")) return new_ prim_value_t{prim_value_t::Float(0)};
+    if (builtin::op::is_(type, "Str")) return new_ prim_value_t{prim_value_t::Str()};
+    if (builtin::op::is_(type, "List")) return new_ prim_value_t{prim_value_t::List()};
+    if (builtin::op::is_(type, "Map")) return new_ prim_value_t{prim_value_t::Map()};
     return nil_value_t();
 }
 
 void performStatement(const StructDefinition& structdef, Environment* env) {
-    static Symbol* STMT_TOKEN = new Symbol{};
+    static Symbol* STMT_TOKEN = new_ Symbol{};
     STMT_TOKEN->_tokenId = structdef._tokenId;
     if (!top_level_stmt) {
         ::activeCallStack.push_back(STMT_TOKEN);
@@ -322,7 +322,7 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
 
     auto structCtor = prim_value_t::Lambda{
         lambda_id++,
-        new prim_value_t{static_cast<prim_value_t::Int>(ctorTypes.size())},
+        new_ prim_value_t{static_cast<prim_value_t::Int>(ctorTypes.size())},
         [structdef, ctorTypes](const std::vector<FlattenArg>& args) -> value_t {
             if (args.size() != ctorTypes.size()){
                 ::activeCallStack.push_back(const_cast<Symbol*>(&structdef.struct_));
@@ -362,18 +362,18 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
                 );
             }
 
-            return new struct_value_t{structdef.struct_.name, fields};
+            return new_ struct_value_t{structdef.struct_.name, fields};
         }
     };
-    auto* val = new prim_value_t{structCtor};
-    auto* var = new value_t{val};
+    auto* val = new_ prim_value_t{structCtor};
+    auto* var = new_ value_t{val};
     env->symbolTable[structdef.struct_.name] = Environment::Variable{var};
 
     type_table[structdef.struct_.name] = {};
 }
 
 void performStatement(const EnumDefinition& enumdef, Environment* env) {
-    static Symbol* STMT_TOKEN = new Symbol{};
+    static Symbol* STMT_TOKEN = new_ Symbol{};
     STMT_TOKEN->_tokenId = enumdef._tokenId;
     if (!top_level_stmt) {
         ::activeCallStack.push_back(STMT_TOKEN);
@@ -412,7 +412,7 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
         else if (builtin::typefn_(enumerateVal) != enumerateCommonType) {
             enumerateCommonType = "";
         }
-        auto enumVal_ = new enum_value_t{enumdef.enum_.name, i++, enumerator.name, enumerateVal};
+        auto enumVal_ = new_ enum_value_t{enumdef.enum_.name, i++, enumerator.name, enumerateVal};
 
         enum_set.push_back(enumVal_);
 
@@ -433,7 +433,7 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
     /* export enum set as EnumName:: */
     {
         auto varname = enumdef.enum_.name + "::";
-        auto val = new prim_value_t{std::move(enum_set)};
+        auto val = new_ prim_value_t{std::move(enum_set)};
         env->symbolTable[varname] = Environment::ConstValue{val};
     }
 
@@ -451,8 +451,8 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
             return enum_map.at(argVal);
         }
     };
-    auto* val = new prim_value_t{enumCtor};
-    auto* var = new value_t{val};
+    auto* val = new_ prim_value_t{enumCtor};
+    auto* var = new_ value_t{val};
     env->symbolTable[enumdef.enum_.name] = Environment::Variable{var};
 
 
@@ -500,10 +500,10 @@ void performStatement(const Assignment& assignment, Environment* env) {
 }
 
 void performStatement(const Accumulation& acc, Environment* env) {
-    auto opPtr = new Symbol{acc.operator_};
+    auto opPtr = new_ Symbol{acc.operator_};
     auto lhs = (Expression)acc.variable;
     auto rhs = acc.value;
-    auto fnCallPtr = new FunctionCall{(Expression)opPtr, {lhs, rhs}};
+    auto fnCallPtr = new_ FunctionCall{(Expression)opPtr, {lhs, rhs}};
     fnCallPtr->_tokenId = acc.operator_._tokenId;
 
     auto variable = acc.variable;
@@ -544,8 +544,8 @@ void performStatement(const LetStatement& letStmt, Environment* env) {
 
     #ifndef TOGGLE_LEGACY_REF
     if (containsAnySubscript(letStmt.variable)) {
-        auto* pathResolution = new PathResolution{letStmt.variable, env->rec_deepcopy()};
-        auto* thunkEnv = new Environment{*env}; // no need for rec_copy() here ?
+        auto* pathResolution = new_ PathResolution{letStmt.variable, env->rec_deepcopy()};
+        auto* thunkEnv = new_ Environment{*env}; // no need for rec_copy() here ?
         env->symbolTable[letStmt.alias.name] = Environment::LabelToLvalue{
             (thunk_t<value_t>)[pathResolution, thunkEnv]() -> value_t {
                 return pathResolution->value(thunkEnv);
@@ -561,7 +561,7 @@ void performStatement(const LetStatement& letStmt, Environment* env) {
     else
     #endif
     {
-        auto* thunkEnv = new Environment{*env}; // no need for rec_copy() here ?
+        auto* thunkEnv = new_ Environment{*env}; // no need for rec_copy() here ?
         env->symbolTable[letStmt.alias.name] = Environment::LabelToLvalue{
             (thunk_t<value_t>)[&letStmt, thunkEnv]() -> value_t {
                 return evaluateValue(letStmt.variable, thunkEnv);
@@ -589,7 +589,7 @@ void performStatement(const VarStatement& varStmt, Environment* env) {
 
     auto value = evaluateValue(varStmt.value, env);
     value = deepcopy(value);
-    auto* var = new value_t(value);
+    auto* var = new_ value_t(value);
     env->symbolTable[varStmt.variable.name] = Environment::Variable{var};
 }
 
@@ -646,7 +646,7 @@ void performStatement(const ExpressionStatement& exprStmt, Environment* env) {
 //==============================================================
 
 value_t evaluateValue(const Operation& operation, Environment* env) {
-    auto opPtr = new Symbol{operation.operator_};
+    auto opPtr = new_ Symbol{operation.operator_};
     auto lhs = operation.leftOperand;
     auto rhs = operation.rightOperand;
     for (auto operand: {lhs, rhs}) {
@@ -662,7 +662,7 @@ value_t evaluateValue(const Operation& operation, Environment* env) {
         }
     }
     
-    auto fnCallPtr = new FunctionCall{(Expression)opPtr, {lhs, rhs}};
+    auto fnCallPtr = new_ FunctionCall{(Expression)opPtr, {lhs, rhs}};
     fnCallPtr->_tokenId = operation.operator_._tokenId;
 
     auto res = evaluateValue((Expression)fnCallPtr, env);
@@ -788,10 +788,10 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
     ASSERT (lambda_id != uint64_t(-1));
     auto lambdaVal = prim_value_t::Lambda{
         lambda_id++,
-        new prim_value_t{Int(lambda.parameters.size())},
+        new_ prim_value_t{Int(lambda.parameters.size())},
         [envAtCreation, lambda](const std::vector<FlattenArg>& flattenArgs) -> value_t {
             /*
-                create a temporary new environment, based on the captured-one,
+                create a temporary new_ environment, based on the captured-one,
                 in which we resolve each flatten_args argument with respect with their associated environment,
                 and then bind each value to its argument-associated lambda parameter..
             */
@@ -822,7 +822,7 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
                     #ifndef TOGGLE_LEGACY_REF
                     // if Argument::passByRef is set, then we know Argument::expr is an lvalue
                     if (containsAnySubscript(/*Lvalue*/currArg.expr)) {
-                        auto* pathResolution = new PathResolution{currArg.expr, currArg.env->rec_deepcopy()};
+                        auto* pathResolution = new_ PathResolution{currArg.expr, currArg.env->rec_deepcopy()};
                         auto* thunkEnv = currArg.env->rec_copy();
                         parametersBinding[currParam.name] = Environment::PassByRef{
                             (thunk_t<value_t>)[pathResolution, thunkEnv]() -> value_t {
@@ -859,7 +859,7 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
                 }
                 else {
                     #ifdef TOGGLE_PASS_BY_VALUE
-                    auto var = new value_t{evaluateValue(currArg.expr, currArg.env)};
+                    auto var = new_ value_t{evaluateValue(currArg.expr, currArg.env)};
                     *var = deepcopy(*var);
                     parametersBinding[currParam.name] = Environment::Variable{var};
                     #else // lazy passing a.k.a pass by delayed
@@ -869,27 +869,27 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
                         auto& passByDelayVariantPtr = *_any;
                         if (passByDelayVariantPtr == nullptr) {
                             auto* thunkEnv = currArg.env->rec_copy();
-                            auto* delayed = new thunk_with_memoization_t<value_t>{
+                            auto* delayed = new_ thunk_with_memoization_t<value_t>{
                                 [currArg, thunkEnv]() -> value_t {
                                     auto res = evaluateValue(currArg.expr, thunkEnv);
                                     res = deepcopy(res);
                                     return res;
                                 }
                             };
-                            passByDelayVariantPtr = new Environment::PassByDelay_Variant{delayed};
+                            passByDelayVariantPtr = new_ Environment::PassByDelay_Variant{delayed};
                         }
                         parametersBinding[currParam.name] = passByDelayVariantPtr;
                     }
                     else {
                         auto* thunkEnv = currArg.env->rec_copy();
-                        auto* delayed = new thunk_with_memoization_t<value_t>{
+                        auto* delayed = new_ thunk_with_memoization_t<value_t>{
                             [currArg, thunkEnv]() -> value_t {
                                 auto res = evaluateValue(currArg.expr, thunkEnv);
                                 res = deepcopy(res);
                                 return res;
                             }
                         };
-                        parametersBinding[currParam.name] = new Environment::PassByDelay_Variant{delayed};
+                        parametersBinding[currParam.name] = new_ Environment::PassByDelay_Variant{delayed};
                     }
                     #endif
                 }
@@ -901,15 +901,15 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
                 for (; i < flattenArgs.size(); ++i) {
                     auto currArg = flattenArgs.at(i);
                     if (!currArg.passByRef && !currArg.varargsPassByDelay) {
-                        currArg.varargsPassByDelay = {std::make_any<Environment::PassByDelay_Variant**>(new Environment::PassByDelay_Variant*{nullptr})};
+                        currArg.varargsPassByDelay = {std::make_any<Environment::PassByDelay_Variant**>(new_ (Environment::PassByDelay_Variant*)(nullptr))};
                     }
                     varargs.push_back(currArg);
                 }
                 parametersBinding[lambda.variadicParameter->name] = varargs;
-                parametersBinding["$#varargs"] = Environment::ConstValue{new prim_value_t{Int(varargs.size())}};
+                parametersBinding["$#varargs"] = Environment::ConstValue{new_ prim_value_t{Int(varargs.size())}};
             }
 
-            auto* lambdaEnv = new Environment{.symbolTable = parametersBinding, .enclosingEnv = envAtCreation};
+            auto* lambdaEnv = new_ Environment{.symbolTable = parametersBinding, .enclosingEnv = envAtCreation};
 
             /*
 
@@ -957,7 +957,7 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
             return res;
         }
     };
-    return new prim_value_t{lambdaVal};
+    return new_ prim_value_t{lambdaVal};
 }
 
 value_t evaluateValue(const BlockExpression& blockExpr, Environment* env) {
@@ -968,7 +968,7 @@ value_t evaluateValue(const BlockExpression& blockExpr, Environment* env) {
     if (blockExpr.statements.size() == 0) {
         return nil_value_t();
     }
-    auto newEnv = new Environment{{}, env};
+    auto newEnv = new_ Environment{{}, env};
 
     std::optional<Statement> trailing_stmt;
     for (size_t i = 0; i < blockExpr.statements.size(); ++i) {
@@ -1022,7 +1022,7 @@ value_t evaluateValue(const FieldAccess& fieldAccess, Environment* env) {
 
     if (std::holds_alternative<Map>(objPrimValPtr->variant)) {
         const auto& map = std::get<Map>(objPrimValPtr->variant);
-        auto key = new prim_value_t{(Str)fieldAccess.field.name};
+        auto key = new_ prim_value_t{(Str)fieldAccess.field.name};
         unless (map.contains(key)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
             throw InterpretError("Field not found `" + fieldAccess.field.name + "`");
@@ -1064,7 +1064,7 @@ value_t evaluateValue(const Subscript& subscript, Environment* env) {
                 unless (intVal != 0) throw InterpretError("Subscript index is zero");
                 unless (abs63(intVal) <= abs63(str.size())) throw InterpretError("Subscript index is out of bounds");
                 auto pos = intVal < 0? str.size() - abs63(intVal) : size_t(intVal) - 1;
-                return new prim_value_t{Byte(str.at(pos))};
+                return new_ prim_value_t{Byte(str.at(pos))};
             }
 
             else if (std::holds_alternative<Subscript::Range>(subscript.argument)) {
@@ -1094,7 +1094,7 @@ value_t evaluateValue(const Subscript& subscript, Environment* env) {
                         Int fromPos = intFromVal < 0? str.size() - abs63(intFromVal) : intFromVal - 1;
                         Int toPos = intToVal < 0? str.size() - abs63(intToVal) : intToVal - 1;
                         if (fromPos == toPos) {
-                            return new prim_value_t{Str()}; // empty range
+                            return new_ prim_value_t{Str()}; // empty range
                         }
                         else if (fromPos < toPos) {
                             intToVal -= 1;
@@ -1119,7 +1119,7 @@ value_t evaluateValue(const Subscript& subscript, Environment* env) {
                     throw InterpretError("Subscript range 'to' is out of bounds");
                 }
 
-                return new prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
+                return new_ prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
             }
 
             else SHOULD_NOT_HAPPEN();
@@ -1170,7 +1170,7 @@ value_t evaluateValue(const Subscript& subscript, Environment* env) {
                         Int fromPos = intFromVal < 0? list.size() - abs63(intFromVal) : intFromVal - 1;
                         Int toPos = intToVal < 0? list.size() - abs63(intToVal) : intToVal - 1;
                         if (fromPos == toPos) {
-                            return new prim_value_t{List()}; // empty range
+                            return new_ prim_value_t{List()}; // empty range
                         }
                         else if (fromPos < toPos) {
                             intToVal -= 1;
@@ -1196,7 +1196,7 @@ value_t evaluateValue(const Subscript& subscript, Environment* env) {
                 }
 
                 auto res = List(list.begin() + fromPos, list.begin() + std::max(fromPos, toPos) + 1);
-                return new prim_value_t{res};
+                return new_ prim_value_t{res};
             }
 
             else SHOULD_NOT_HAPPEN();
@@ -1242,7 +1242,7 @@ value_t evaluateValue(const ListLiteral& listLiteral, Environment* env) {
         auto currArgVal = evaluateValue(*arg.expr, env);
         res.push_back(currArgVal);
     }
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 value_t evaluateValue(const MapLiteral& mapLiteral, Environment* env) {
@@ -1253,15 +1253,15 @@ value_t evaluateValue(const MapLiteral& mapLiteral, Environment* env) {
         auto currValVal = evaluateValue(arg.pair->value, env);
         res[currKeyVal] = currValVal;
     }
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t init_ARGS() {
     List strs;
     for (Str arg: SRC_ARGS) {
-        strs.push_back(new prim_value_t{arg});
+        strs.push_back(new_ prim_value_t{arg});
     }
-    return new prim_value_t{strs};
+    return new_ prim_value_t{strs};
 }
 
 static value_t init_ENV_VARS() {
@@ -1270,16 +1270,16 @@ static value_t init_ENV_VARS() {
     for (char** entry_ptr = environ; *entry_ptr != nullptr; ++entry_ptr) {
         auto entry = std::string(*entry_ptr);
         auto sep = entry.find("=");
-        auto key = new prim_value_t{(Str)entry.substr(0, sep)};
-        auto val = new prim_value_t{(Str)entry.substr(sep + 1)};
+        auto key = new_ prim_value_t{(Str)entry.substr(0, sep)};
+        auto val = new_ prim_value_t{(Str)entry.substr(sep + 1)};
         env_vars[key] = val;
     }
-    return new prim_value_t{env_vars};
+    return new_ prim_value_t{env_vars};
 }
 
 value_t evaluateValue(const SpecialSymbol& specialSymbol, const Environment* env) {
-    static const value_t ARG0 = new prim_value_t{(Str)::ARG0};
-    static const value_t SRCNAME = new prim_value_t{(Str)::SRCNAME};
+    static const value_t ARG0 = new_ prim_value_t{(Str)::ARG0};
+    static const value_t SRCNAME = new_ prim_value_t{(Str)::SRCNAME};
     static const value_t ARGS = init_ARGS();
     static const value_t ENV_VARS = init_ENV_VARS(); // process environment variables
 
@@ -1315,7 +1315,7 @@ value_t evaluateValue(const SpecialSymbol& specialSymbol, const Environment* env
         auto& c = specialSymbol.name[1];
         if ('A' <= c && c <= 'Z') {
             static const auto& env_vars= std::get<prim_value_t::Map>(std::get<prim_value_t*>(ENV_VARS)->variant);
-            auto key = new prim_value_t{(Str)specialSymbol.name.substr(1)};
+            auto key = new_ prim_value_t{(Str)specialSymbol.name.substr(1)};
             if (!env_vars.contains(key)) {
                 throw InterpretError("Unbound $env entry `" + specialSymbol.name.substr(1) + "`");
             }
@@ -1352,33 +1352,33 @@ static long long str2llong(const std::string& str, int base = 10) {
 
 value_t evaluateValue(const Numeral& numeral, const Environment*) {
     if (numeral.type == "int") {
-        return new prim_value_t(Int(str2llong(numeral.int1)));
+        return new_ prim_value_t(Int(str2llong(numeral.int1)));
     }
 
     if (numeral.type == "hex") {
-        return new prim_value_t(Int(str2llong(numeral.int1, 16)));
+        return new_ prim_value_t(Int(str2llong(numeral.int1, 16)));
     }
 
     if (numeral.type == "bin") {
-        return new prim_value_t(Int(str2llong(numeral.int1, 2)));
+        return new_ prim_value_t(Int(str2llong(numeral.int1, 2)));
     }
 
     if (numeral.type == "oct") {
-        return new prim_value_t(Int(str2llong(numeral.int1, 8)));
+        return new_ prim_value_t(Int(str2llong(numeral.int1, 8)));
     }
 
     if (numeral.type == "frac") {
         auto numerator = str2llong(numeral.int1);
         auto denominator = str2llong(numeral.int2);
         auto division = (double)numerator / denominator;
-        return new prim_value_t(Float(division));
+        return new_ prim_value_t(Float(division));
     }
 
     if (numeral.type == "pow") {
         auto base = str2llong(numeral.int1);
         auto exponent = str2llong(numeral.int2);
         auto power = std::pow(base, exponent);
-        return new prim_value_t(Int(power));
+        return new_ prim_value_t(Int(power));
     }
 
     if (numeral.type == "fix_only") {
@@ -1388,7 +1388,7 @@ value_t evaluateValue(const Numeral& numeral, const Environment*) {
         auto division = (double)numerator / denominator;
         auto sum = int_part + (int_part < 0? -division : division);
         if (numeral.int1.starts_with("-") && int_part == 0) sum = -sum;
-        return new prim_value_t(Float(sum));
+        return new_ prim_value_t(Float(sum));
     }
 
     if (numeral.type == "per_only") {
@@ -1398,7 +1398,7 @@ value_t evaluateValue(const Numeral& numeral, const Environment*) {
         auto division = (double)numerator / denominator;
         auto sum = int_part + (int_part < 0? -division : division);
         if (numeral.int1.starts_with("-") && int_part == 0) sum = -sum;
-        return new prim_value_t(Float(sum));
+        return new_ prim_value_t(Float(sum));
     }
 
     if (numeral.type == "fix_and_per") {
@@ -1412,14 +1412,14 @@ value_t evaluateValue(const Numeral& numeral, const Environment*) {
         auto sum = int_part < 0? int_part - fixed_part_division - periodic_part_division
                 : int_part + fixed_part_division + periodic_part_division;
         if (numeral.int1.starts_with("-") && int_part == 0) sum = -sum;
-        return new prim_value_t(Float(sum));
+        return new_ prim_value_t(Float(sum));
     }
 
     SHOULD_NOT_HAPPEN(); // BUG unknown numeral type
 }
 
 value_t evaluateValue(const StrLiteral& strLiteral, const Environment*) {
-    return new prim_value_t((Str)strLiteral.str);
+    return new_ prim_value_t((Str)strLiteral.str);
 }
 
 value_t evaluateValue(const Symbol& symbol, const Environment* env) {
@@ -1459,7 +1459,7 @@ value_t evaluateValue(const Symbol& symbol, const Environment* env) {
         useful for checking in-code whether a symbol is unbound or not
         (for testing purposes)
     */
-    return new prim_value_t((Str)symbol.name);
+    return new_ prim_value_t((Str)symbol.name);
     #else
     throw InterpretError("Unbound symbol `" + symbol.name + "`");
     #endif
@@ -1479,8 +1479,8 @@ value_t* evaluateLvalue(const FieldAccess& fieldAccess, Environment* env) {
         auto& struct_ = *std::get<struct_value_t*>(*lvalue);
         for (auto& field: struct_.fields) {
             if (field.name == fieldAccess.field.name) {
-                auto val = new FieldLvalue{field.type, &field.val};
-                return new value_t{val};
+                auto val = new_ FieldLvalue{field.type, &field.val};
+                return new_ value_t{val};
             }
         }
         ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
@@ -1496,8 +1496,8 @@ value_t* evaluateLvalue(const FieldAccess& fieldAccess, Environment* env) {
         auto& structVal = std::get<struct_value_t*>(*fieldLvalue.lvalue);
         for (auto& field: structVal->fields) {
             if (field.name == fieldAccess.field.name) {
-                auto val = new FieldLvalue{field.type, &field.val};
-                return new value_t{val};
+                auto val = new_ FieldLvalue{field.type, &field.val};
+                return new_ value_t{val};
             }
         }
         ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
@@ -1513,7 +1513,7 @@ value_t* evaluateLvalue(const FieldAccess& fieldAccess, Environment* env) {
 
     if (std::holds_alternative<Map>(lvaluePrimValPtr->variant)) {
         auto& map = std::get<Map>(lvaluePrimValPtr->variant);
-        auto key = new prim_value_t{(Str)fieldAccess.field.name};
+        auto key = new_ prim_value_t{(Str)fieldAccess.field.name};
         unless (map.contains(key)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
             throw InterpretError("Field not found `" + fieldAccess.field.name + "`");
@@ -1546,7 +1546,7 @@ value_t* evaluateLvalue(const Subscript& subscript, Environment* env) {
     auto& lvaluePrimValPtr = std::get<prim_value_t*>(*lvalue);
 
     if (*lvalue == SENTINEL_NEW_MAP) {
-        lvaluePrimValPtr = new prim_value_t{prim_value_t::Map()};
+        lvaluePrimValPtr = new_ prim_value_t{prim_value_t::Map()};
     }
 
     if (lvaluePrimValPtr == nullptr) {
@@ -1574,7 +1574,7 @@ value_t* evaluateLvalue(const Subscript& subscript, Environment* env) {
                 unless (abs63(intVal) <= abs63(str.size())) throw InterpretError("Subscript index is out of bounds");
                 auto pos = intVal < 0? str.size() - abs63(intVal) : size_t(intVal) - 1;
 
-                return new value_t{&str[pos]};
+                return new_ value_t{&str[pos]};
             }
             else SHOULD_NOT_HAPPEN();
         },
@@ -1642,10 +1642,10 @@ value_t* evaluateLvalue(const Symbol& symbol, const Environment* env, bool subsc
                     if (thunk->memoized || subscripted) {
                         /* init var with evaluated value */
                         auto initVal = (*thunk)();
-                        *delayed = new value_t(initVal);
+                        *delayed = new_ value_t(initVal);
                     }
                     else {
-                        *delayed = new value_t(); // discard unevaluated value
+                        *delayed = new_ value_t(); // discard unevaluated value
                     }
                 }
 

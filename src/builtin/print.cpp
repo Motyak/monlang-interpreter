@@ -10,6 +10,7 @@
 #include <utils/loop-utils.h>
 #include <utils/assert-utils.h>
 #include <utils/str-utils.h>
+#include <utils/mem-utils.h>
 
 #include <iostream>
 #include <iomanip>
@@ -24,7 +25,7 @@ static void print(const enum_value_t&, std::ostream&, bool shouldQuot);
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::print __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::print __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ZERO,
     [](const std::vector<FlattenArg>& varargs) -> value_t {

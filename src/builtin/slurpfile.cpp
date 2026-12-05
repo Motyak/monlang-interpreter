@@ -7,6 +7,7 @@
 #include <monlang-interpreter/builtin/prim_ctors.h>
 
 #include <utils/assert-utils.h>
+#include <utils/mem-utils.h>
 
 #include <fstream>
 
@@ -14,7 +15,7 @@
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::slurpfile __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::slurpfile __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -41,6 +42,6 @@ const value_t builtin::slurpfile __attribute__((init_priority(3000))) = new prim
             std::istreambuf_iterator<char>()
         );
 
-        return new prim_value_t{res};
+        return new_ prim_value_t{res};
     }
 }};

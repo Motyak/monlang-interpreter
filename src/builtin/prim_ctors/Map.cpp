@@ -7,12 +7,13 @@
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
 #include <utils/vec-utils.h>
+#include <utils/mem-utils.h>
 
 #define unless(x) if(!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::prim_ctor::Map __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::prim_ctor::Map __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ZERO,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -37,7 +38,7 @@ const value_t builtin::prim_ctor::Map __attribute__((init_priority(3000))) = new
             safe_pop_back(::activeCallStack); // arg.expr
             res[argAsList.at(0)] = argAsList.at(1);
         }
-        return new prim_value_t{res};
+        return new_ prim_value_t{res};
     }
 }};
 
@@ -104,7 +105,7 @@ static prim_value_t::Map to_map(const type_value_t&) {
 static prim_value_t::Map to_map(const struct_value_t& struct_val) {
     auto map = prim_value_t::Map();
     for (const auto& field: struct_val.fields) {
-        auto name = new prim_value_t{(prim_value_t::Str)field.name};
+        auto name = new_ prim_value_t{(prim_value_t::Str)field.name};
         map[name] = field.val;
     }
     return map;

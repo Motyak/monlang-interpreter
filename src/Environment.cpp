@@ -41,10 +41,10 @@ Environment::at(const SymbolName& symbolName) {
 }
 
 Environment* Environment::rec_copy() {
-    auto* newEnv = new Environment{*this};
+    auto* newEnv = new_ Environment{*this};
     auto* currEnv = newEnv;
     while (currEnv->enclosingEnv) {
-        currEnv->enclosingEnv = new Environment{*currEnv->enclosingEnv};
+        currEnv->enclosingEnv = new_ Environment{*currEnv->enclosingEnv};
         currEnv = currEnv->enclosingEnv;
     }
     return newEnv;
@@ -55,16 +55,16 @@ static void fork_variables(Environment* env) {
     for (auto& [symName, symVal]: env->symbolTable) {
         unless (std::holds_alternative<Variable>(symVal)) continue;
         auto& var = std::get<Variable>(symVal);
-        var = new value_t(deepcopy(*var));
+        var = new_ value_t(deepcopy(*var));
     }
 }
 
 Environment* Environment::rec_deepcopy() {
-    auto* newEnv = new Environment{*this};
+    auto* newEnv = new_ Environment{*this};
     auto* currEnv = newEnv;
     fork_variables(currEnv);
     while (currEnv->enclosingEnv) {
-        currEnv->enclosingEnv = new Environment{*currEnv->enclosingEnv};
+        currEnv->enclosingEnv = new_ Environment{*currEnv->enclosingEnv};
         currEnv = currEnv->enclosingEnv;
         fork_variables(currEnv);
     }

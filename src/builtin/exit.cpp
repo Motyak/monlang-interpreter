@@ -6,13 +6,15 @@
 #include <monlang-interpreter/InterpretError.h>
 #include <monlang-interpreter/builtin/prim_ctors.h>
 
+#include <utils/mem-utils.h>
+
 #include <cstdlib>
 
 #define unless(x) if (!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::exit __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::exit __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
     [] [[noreturn]] (const std::vector<FlattenArg>& args) -> value_t {

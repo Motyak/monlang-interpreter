@@ -8,12 +8,13 @@
 #include <utils/variant-utils.h>
 #include <utils/defer-util.h>
 #include <utils/vec-utils.h>
+#include <utils/mem-utils.h>
 
 #define unless(x) if(!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::prim_ctor::Lambda __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::prim_ctor::Lambda __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -22,7 +23,7 @@ const value_t builtin::prim_ctor::Lambda __attribute__((init_priority(3000))) = 
         auto argVal = evaluateValue(arg.expr, arg.env);
         ::activeCallStack.push_back(arg.expr);
         defer {safe_pop_back(::activeCallStack);};
-        return new prim_value_t(Lambda_(argVal));
+        return new_ prim_value_t(Lambda_(argVal));
     }
 }};
 

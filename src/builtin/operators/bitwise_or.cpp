@@ -9,10 +9,8 @@
 
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
-#include <utils/loop-utils.h>
 #include <utils/vec-utils.h>
-
-#include <cmath>
+#include <utils/mem-utils.h>
 
 #define unless(x) if (!(x))
 
@@ -40,7 +38,7 @@ static value_t mergeMapFromTypeVal(
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::op::bitwise_or __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::op::bitwise_or __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -94,7 +92,7 @@ static value_t bitwise_or_Byte(Byte firstArgValue, const std::vector<FlattenArg>
         res |= intVal;
     }
 
-    return new prim_value_t{Byte(res)};
+    return new_ prim_value_t{Byte(res)};
 }
 
 static value_t bitwise_or_Int(Int firstArgValue, const std::vector<FlattenArg>& args) {
@@ -108,7 +106,7 @@ static value_t bitwise_or_Int(Int firstArgValue, const std::vector<FlattenArg>& 
         res |= intVal;
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t mergeMap(const Map& firstArgValue, const std::vector<FlattenArg>& args) {
@@ -124,7 +122,7 @@ static value_t mergeMap(const Map& firstArgValue, const std::vector<FlattenArg>&
         }
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t mergeMapFromTypeVal(
@@ -149,5 +147,5 @@ static value_t mergeMapFromTypeVal(
         returnTypeVal = symbol->name == typeTag;
     }
 
-    return returnTypeVal? new type_value_t{typeTag, val} : val;
+    return returnTypeVal? new_ type_value_t{typeTag, val} : val;
 }

@@ -8,6 +8,7 @@
 #include <utils/vec-utils.h>
 #include <utils/abs63.h>
 #include <utils/min0.h>
+#include <utils/mem-utils.h>
 
 #define unless(x) if(!(x))
 
@@ -53,7 +54,7 @@ value_t createPaths(const FieldAccess& fieldAccess, Environment* env) {
 
     if (std::holds_alternative<Map>(objPrimValPtr->variant)) {
         const auto& map = std::get<Map>(objPrimValPtr->variant);
-        auto key = new prim_value_t{(Str)fieldAccess.field.name};
+        auto key = new_ prim_value_t{(Str)fieldAccess.field.name};
         unless (map.contains(key)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
             throw InterpretError("Field not found `" + fieldAccess.field.name + "`");
@@ -73,7 +74,7 @@ value_t createPaths(const Subscript& subscript, Environment* env) {
     // arrVal = deepcopy(arrVal); // TODO: no need ?
 
     if (arrVal == SENTINEL_NEW_MAP) { //
-        arrVal = new prim_value_t{prim_value_t::Map()}; //
+        arrVal = new_ prim_value_t{prim_value_t::Map()}; //
     } //
 
     if (std::holds_alternative<struct_value_t*>(arrVal)) {
@@ -103,7 +104,7 @@ value_t createPaths(const Subscript& subscript, Environment* env) {
                 unless (intVal != 0) throw InterpretError("Subscript index is zero");
                 unless (abs63(intVal) <= abs63(str.size())) throw InterpretError("Subscript index is out of bounds");
                 auto pos = intVal < 0? str.size() - abs63(intVal) : size_t(intVal) - 1;
-                return new prim_value_t{Byte(str.at(pos))};
+                return new_ prim_value_t{Byte(str.at(pos))};
             }
 
             else if (std::holds_alternative<Subscript::Range>(subscript.argument)) {
@@ -133,7 +134,7 @@ value_t createPaths(const Subscript& subscript, Environment* env) {
                         Int fromPos = intFromVal < 0? str.size() - abs63(intFromVal) : intFromVal - 1;
                         Int toPos = intToVal < 0? str.size() - abs63(intToVal) : intToVal - 1;
                         if (fromPos == toPos) {
-                            return new prim_value_t{Str()}; // empty range
+                            return new_ prim_value_t{Str()}; // empty range
                         }
                         else if (fromPos < toPos) {
                             intToVal -= 1;
@@ -158,7 +159,7 @@ value_t createPaths(const Subscript& subscript, Environment* env) {
                     throw InterpretError("Subscript range 'to' is out of bounds");
                 }
 
-                return new prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
+                return new_ prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
             }
 
             else SHOULD_NOT_HAPPEN();
@@ -209,7 +210,7 @@ value_t createPaths(const Subscript& subscript, Environment* env) {
                         Int fromPos = intFromVal < 0? list.size() - abs63(intFromVal) : intFromVal - 1;
                         Int toPos = intToVal < 0? list.size() - abs63(intToVal) : intToVal - 1;
                         if (fromPos == toPos) {
-                            return new prim_value_t{List()}; // empty range
+                            return new_ prim_value_t{List()}; // empty range
                         }
                         else if (fromPos < toPos) {
                             intToVal -= 1;
@@ -235,7 +236,7 @@ value_t createPaths(const Subscript& subscript, Environment* env) {
                 }
 
                 auto res = List(list.begin() + fromPos, list.begin() + std::max(fromPos, toPos) + 1);
-                return new prim_value_t{res};
+                return new_ prim_value_t{res};
             }
 
             else SHOULD_NOT_HAPPEN();

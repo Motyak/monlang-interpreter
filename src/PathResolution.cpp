@@ -103,7 +103,7 @@ value_t PathResolution::evaluateValue(const Subscript& subscript, Environment* e
 
                     this->pathValues.push_back(pos);
                 }
-                return new prim_value_t{Byte(str.at(pos))};
+                return new_ prim_value_t{Byte(str.at(pos))};
             }
 
             else if (std::holds_alternative<Subscript::Range>(subscript.argument)) {
@@ -152,7 +152,7 @@ value_t PathResolution::evaluateValue(const Subscript& subscript, Environment* e
                             Int fromPos = intFromVal < 0? str.size() - abs63(intFromVal) : intFromVal - 1;
                             Int toPos = intToVal < 0? str.size() - abs63(intToVal) : intToVal - 1;
                             if (fromPos == toPos) {
-                                return new prim_value_t{Str()}; // empty range
+                                return new_ prim_value_t{Str()}; // empty range
                             }
                             else if (fromPos < toPos) {
                                 intToVal -= 1;
@@ -178,7 +178,7 @@ value_t PathResolution::evaluateValue(const Subscript& subscript, Environment* e
                     }
                 }
 
-                return new prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
+                return new_ prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
             }
 
             else SHOULD_NOT_HAPPEN();
@@ -257,7 +257,7 @@ value_t PathResolution::evaluateValue(const Subscript& subscript, Environment* e
                             Int fromPos = intFromVal < 0? list.size() - abs63(intFromVal) : intFromVal - 1;
                             Int toPos = intToVal < 0? list.size() - abs63(intToVal) : intToVal - 1;
                             if (fromPos == toPos) {
-                                return new prim_value_t{List()}; // empty range
+                                return new_ prim_value_t{List()}; // empty range
                             }
                             else if (fromPos < toPos) {
                                 intToVal -= 1;
@@ -284,7 +284,7 @@ value_t PathResolution::evaluateValue(const Subscript& subscript, Environment* e
                 }
 
                 auto res = List(list.begin() + fromPos, list.begin() + std::max(fromPos, toPos) + 1);
-                return new prim_value_t{res};
+                return new_ prim_value_t{res};
             }
 
             else SHOULD_NOT_HAPPEN();
@@ -357,7 +357,7 @@ value_t PathResolution::evaluateValue(const FieldAccess& fieldAccess, Environmen
 
     if (std::holds_alternative<Map>(objPrimValPtr->variant)) {
         const auto& map = std::get<Map>(objPrimValPtr->variant);
-        auto key = new prim_value_t{(Str)fieldAccess.field.name};
+        auto key = new_ prim_value_t{(Str)fieldAccess.field.name};
         unless (map.contains(key)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
             throw InterpretError("Field not found `" + fieldAccess.field.name + "`");
@@ -417,7 +417,7 @@ value_t* PathResolution::evaluateLvalue(const Subscript& subscript, Environment*
     auto& lvaluePrimValPtr = std::get<prim_value_t*>(*lvalue);
 
     if (*lvalue == SENTINEL_NEW_MAP) {
-        lvaluePrimValPtr = new prim_value_t{prim_value_t::Map()};
+        lvaluePrimValPtr = new_ prim_value_t{prim_value_t::Map()};
     }
 
     if (lvaluePrimValPtr == nullptr) {
@@ -453,7 +453,7 @@ value_t* PathResolution::evaluateLvalue(const Subscript& subscript, Environment*
 
                     this->pathValues.push_back(pos);
                 }
-                return new value_t{&str[pos]};
+                return new_ value_t{&str[pos]};
             }
             else SHOULD_NOT_HAPPEN();
         },
@@ -533,8 +533,8 @@ value_t* PathResolution::evaluateLvalue(const FieldAccess& fieldAccess, Environm
         auto& struct_ = *std::get<struct_value_t*>(*lvalue);
         for (auto& field: struct_.fields) {
             if (field.name == fieldAccess.field.name) {
-                auto val = new FieldLvalue{field.type, &field.val};
-                return new value_t{val};
+                auto val = new_ FieldLvalue{field.type, &field.val};
+                return new_ value_t{val};
             }
         }
         ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
@@ -550,8 +550,8 @@ value_t* PathResolution::evaluateLvalue(const FieldAccess& fieldAccess, Environm
         auto& structVal = std::get<struct_value_t*>(*fieldLvalue.lvalue);
         for (auto& field: structVal->fields) {
             if (field.name == fieldAccess.field.name) {
-                auto val = new FieldLvalue{field.type, &field.val};
-                return new value_t{val};
+                auto val = new_ FieldLvalue{field.type, &field.val};
+                return new_ value_t{val};
             }
         }
         ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
@@ -567,7 +567,7 @@ value_t* PathResolution::evaluateLvalue(const FieldAccess& fieldAccess, Environm
 
     if (std::holds_alternative<Map>(lvaluePrimValPtr->variant)) {
         auto& map = std::get<Map>(lvaluePrimValPtr->variant);
-        auto key = new prim_value_t{(Str)fieldAccess.field.name};
+        auto key = new_ prim_value_t{(Str)fieldAccess.field.name};
         unless (map.contains(key)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
             throw InterpretError("Field not found `" + fieldAccess.field.name + "`");
@@ -626,7 +626,7 @@ value_t PathResolution::createPaths(const FieldAccess& fieldAccess, Environment*
 
     if (std::holds_alternative<Map>(objPrimValPtr->variant)) {
         const auto& map = std::get<Map>(objPrimValPtr->variant);
-        auto key = new prim_value_t{(Str)fieldAccess.field.name};
+        auto key = new_ prim_value_t{(Str)fieldAccess.field.name};
         unless (map.contains(key)) {
             ::activeCallStack.push_back(const_cast<Symbol*>(&fieldAccess.field));
             throw InterpretError("Field not found `" + fieldAccess.field.name + "`");
@@ -647,7 +647,7 @@ value_t PathResolution::createPaths(const Subscript& subscript, Environment* env
     // arrVal = deepcopy(arrVal); // TODO: no need ?
 
     if (arrVal == SENTINEL_NEW_MAP) { //
-        arrVal = new prim_value_t{prim_value_t::Map()}; //
+        arrVal = new_ prim_value_t{prim_value_t::Map()}; //
     } //
 
     if (std::holds_alternative<struct_value_t*>(arrVal)) {
@@ -685,7 +685,7 @@ value_t PathResolution::createPaths(const Subscript& subscript, Environment* env
 
                     this->pathValues.push_back(pos);
                 }
-                return new prim_value_t{Byte(str.at(pos))};
+                return new_ prim_value_t{Byte(str.at(pos))};
             }
 
             else if (std::holds_alternative<Subscript::Range>(subscript.argument)) {
@@ -734,7 +734,7 @@ value_t PathResolution::createPaths(const Subscript& subscript, Environment* env
                             Int fromPos = intFromVal < 0? str.size() - abs63(intFromVal) : intFromVal - 1;
                             Int toPos = intToVal < 0? str.size() - abs63(intToVal) : intToVal - 1;
                             if (fromPos == toPos) {
-                                return new prim_value_t{Str()}; // empty range
+                                return new_ prim_value_t{Str()}; // empty range
                             }
                             else if (fromPos < toPos) {
                                 intToVal -= 1;
@@ -760,7 +760,7 @@ value_t PathResolution::createPaths(const Subscript& subscript, Environment* env
                     }
                 }
 
-                return new prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
+                return new_ prim_value_t{str.substr(fromPos, min0(toPos - fromPos) + 1)};
             }
 
             else SHOULD_NOT_HAPPEN();
@@ -838,7 +838,7 @@ value_t PathResolution::createPaths(const Subscript& subscript, Environment* env
                             Int fromPos = intFromVal < 0? list.size() - abs63(intFromVal) : intFromVal - 1;
                             Int toPos = intToVal < 0? list.size() - abs63(intToVal) : intToVal - 1;
                             if (fromPos == toPos) {
-                                return new prim_value_t{List()}; // empty range
+                                return new_ prim_value_t{List()}; // empty range
                             }
                             else if (fromPos < toPos) {
                                 intToVal -= 1;
@@ -865,7 +865,7 @@ value_t PathResolution::createPaths(const Subscript& subscript, Environment* env
                 }
 
                 auto res = List(list.begin() + fromPos, list.begin() + std::max(fromPos, toPos) + 1);
-                return new prim_value_t{res};
+                return new_ prim_value_t{res};
             }
 
             else SHOULD_NOT_HAPPEN();

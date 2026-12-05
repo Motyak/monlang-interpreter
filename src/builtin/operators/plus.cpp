@@ -9,8 +9,8 @@
 
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
-#include <utils/loop-utils.h>
 #include <utils/vec-utils.h>
+#include <utils/mem-utils.h>
 
 #define unless(x) if (!(x))
 
@@ -40,7 +40,7 @@ static value_t concatListFromTypeVal(
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::op::plus __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::op::plus __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -93,7 +93,7 @@ static value_t addByte(Byte firstArgValue, const std::vector<FlattenArg>& args) 
         sum += intVal;
     }
 
-    return new prim_value_t{sum};
+    return new_ prim_value_t{sum};
 }
 
 static value_t addInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
@@ -107,7 +107,7 @@ static value_t addInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
         sum += intVal;
     }
 
-    return new prim_value_t{sum};
+    return new_ prim_value_t{sum};
 }
 
 static value_t addFloat(Float firstArgValue, const std::vector<FlattenArg>& args) {
@@ -121,7 +121,7 @@ static value_t addFloat(Float firstArgValue, const std::vector<FlattenArg>& args
         sum += intVal;
     }
 
-    return new prim_value_t{sum};
+    return new_ prim_value_t{sum};
 }
 
 static value_t concatStr(const Str& firstArgValue, const std::vector<FlattenArg>& args) {
@@ -133,7 +133,7 @@ static value_t concatStr(const Str& firstArgValue, const std::vector<FlattenArg>
         res += strVal;
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t concatList(const List& firstArgValue, const std::vector<FlattenArg>& args) {
@@ -147,7 +147,7 @@ static value_t concatList(const List& firstArgValue, const std::vector<FlattenAr
         res.insert(res.end(), currList.begin(), currList.end());
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t concatListFromTypeVal(
@@ -172,5 +172,5 @@ static value_t concatListFromTypeVal(
         returnTypeVal = symbol->name == typeTag;
     }
 
-    return returnTypeVal? new type_value_t{typeTag, val} : val;
+    return returnTypeVal? new_ type_value_t{typeTag, val} : val;
 }

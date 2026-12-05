@@ -7,11 +7,13 @@
 #include <monlang-interpreter/builtin/prim_ctors.h>
 #include <monlang-interpreter/builtin/print.h>
 
+#include <utils/mem-utils.h>
+
 #define unless(x) if(!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::putstr __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::putstr __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
     [](const std::vector<FlattenArg>& args) -> value_t {

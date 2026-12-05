@@ -8,8 +8,8 @@
 
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
-#include <utils/loop-utils.h>
 #include <utils/vec-utils.h>
+#include <utils/mem-utils.h>
 
 #include <cmath>
 
@@ -29,7 +29,7 @@ static value_t powFloat(Float firstArgValue, const std::vector<FlattenArg>& args
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::op::pow __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::op::pow __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -75,7 +75,7 @@ static value_t powByte(Byte firstArgValue, const std::vector<FlattenArg>& args) 
         res = std::pow(res, intVal);
     }
 
-    return new prim_value_t{Byte(res)};
+    return new_ prim_value_t{Byte(res)};
 }
 
 static value_t powInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
@@ -89,7 +89,7 @@ static value_t powInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
         res = std::pow(res, intVal);
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t powFloat(Float firstArgValue, const std::vector<FlattenArg>& args) {
@@ -103,5 +103,5 @@ static value_t powFloat(Float firstArgValue, const std::vector<FlattenArg>& args
         res = std::pow(res, floatVal);
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }

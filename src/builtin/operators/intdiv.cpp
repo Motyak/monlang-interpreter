@@ -8,10 +8,8 @@
 
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
-#include <utils/loop-utils.h>
 #include <utils/vec-utils.h>
-
-#include <cmath>
+#include <utils/mem-utils.h>
 
 #define unless(x) if (!(x))
 
@@ -28,7 +26,7 @@ static value_t intdiv_Byte(Byte firstArgValue, const std::vector<FlattenArg>& ar
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::op::intdiv __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::op::intdiv __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -75,7 +73,7 @@ static value_t intdiv_Int(Int firstArgValue, const std::vector<FlattenArg>& args
         res /= intVal;
     }
 
-    return new prim_value_t{res};
+    return new_ prim_value_t{res};
 }
 
 static value_t intdiv_Byte(Byte firstArgValue, const std::vector<FlattenArg>& args) {
@@ -90,5 +88,5 @@ static value_t intdiv_Byte(Byte firstArgValue, const std::vector<FlattenArg>& ar
         res /= intVal;
     }
 
-    return new prim_value_t{Byte(res)};
+    return new_ prim_value_t{Byte(res)};
 }

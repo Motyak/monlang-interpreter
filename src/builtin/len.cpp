@@ -8,6 +8,7 @@
 
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
+#include <utils/mem-utils.h>
 
 #define unless(x) if (!(x))
 
@@ -18,7 +19,7 @@ static value_t requiredArgs(const prim_value_t::Lambda&);
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
-const value_t builtin::len __attribute__((init_priority(3000))) = new prim_value_t{prim_value_t::Lambda{
+const value_t builtin::len __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
     [](const std::vector<FlattenArg>& args) -> value_t {
@@ -52,15 +53,15 @@ const value_t builtin::len __attribute__((init_priority(3000))) = new prim_value
 }};
 
 static value_t strLength(const prim_value_t::Str& str) {
-    return new prim_value_t{prim_value_t::Int(str.size())};
+    return new_ prim_value_t{prim_value_t::Int(str.size())};
 }
 
 static value_t listLength(const prim_value_t::List& list) {
-    return new prim_value_t{prim_value_t::Int(list.size())};
+    return new_ prim_value_t{prim_value_t::Int(list.size())};
 }
 
 static value_t mapLength(const prim_value_t::Map& map) {
-    return new prim_value_t{prim_value_t::Int(map.size())};
+    return new_ prim_value_t{prim_value_t::Int(map.size())};
 }
 
 static value_t requiredArgs(const prim_value_t::Lambda& lambda) {

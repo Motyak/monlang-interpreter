@@ -21,6 +21,7 @@ using namespace std::string_literals;
 #define unless(x) if(!(x))
 
 static auto ENV_SRCNAME = env_get("SRCNAME"); // to override src name in traceback report
+#include <utils/instanciate_LinuxArena.h>
 
 [[noreturn]] int repl_main(int argc, char* argv[]);
 int stdinput_main(int argc, char* argv[]);
@@ -209,7 +210,8 @@ int embed_main(int argc, char* argv[]) {
 
     char magic_sig[7] = {};
     uint32_t src_size = uint32_t(-1);
-    char* src = nullptr;
+    uint32_t MAX_SRC_SIZE = 1 << 20; // 1 MB
+    char src[MAX_SRC_SIZE] = {0};
 
     auto ifs = std::ifstream(elf_file, std::ios::binary);
     unless (ifs.is_open()) throw EmbedException(); // could be permissions issue, ..
@@ -217,10 +219,9 @@ int embed_main(int argc, char* argv[]) {
     ifs.read(magic_sig, sizeof(magic_sig));
     unless (std::strncmp("monlang", magic_sig, sizeof(magic_sig)/sizeof(magic_sig[0])) == 0) throw EmbedException(); // no magic sig
     ifs.read((char*)&src_size, sizeof(src_size));
-    unless (src_size < (/*1MB*/ 1 << 20)) throw EmbedException(); // src_size is too big (protection against big malloc)
+    unless (src_size < MAX_SRC_SIZE) throw EmbedException(); // src_size is too big (protection against big malloc)
     ifs.seekg(-(src_size + sizeof(magic_sig) + sizeof(src_size)), std::ios::end);
     unless (!ifs.fail()) throw EmbedException(); // incorrect src size
-    src = new char[src_size];
     ifs.read(src, src_size);
     unless (ifs.gcount() == src_size) throw EmbedException(); // failed to read file (src)
 
