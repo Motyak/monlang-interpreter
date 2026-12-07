@@ -20,7 +20,7 @@ using namespace std::string_literals;
 
 #define unless(x) if(!(x))
 
-static auto ENV_SRCNAME = env_get("SRCNAME"); // to override src name in traceback report
+static auto ENV_SRCNAME = tryenv("SRCNAME"); // to override src name in traceback report
 #include <utils/instanciate_LinuxArena.h>
 
 [[noreturn]] int repl_main(int argc, char* argv[]);
