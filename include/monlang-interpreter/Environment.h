@@ -5,6 +5,7 @@
 
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
+#include <utils/mystl/mymap.h>
 
 #include <functional>
 #include <variant>
@@ -37,7 +38,7 @@ class Environment {
         PassByDelay,
         VariadicArguments
     >;
-    std::map<SymbolName, SymbolValue> symbolTable = {};
+    my::map<SymbolName, SymbolValue> symbolTable = {};
 
     Environment* enclosingEnv = nullptr;
 

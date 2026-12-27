@@ -11,11 +11,12 @@
 #include <utils/mem-utils.h>
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
+#include <utils/mystl/mymap.h>
 
 #define unless(x) if (!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
-extern std::map<my::string, my::vector<my::string>> type_table; // defined in src/interpret.cpp
+extern my::map<my::string, my::vector<my::string>> type_table; // defined in src/interpret.cpp
 
 const value_t builtin::op::is __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,

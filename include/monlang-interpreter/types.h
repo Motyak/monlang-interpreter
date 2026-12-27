@@ -20,6 +20,7 @@
 
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
+#include <utils/mystl/mymap.h>
 
 #include <variant>
 #include <cstdint>
@@ -63,7 +64,7 @@ struct prim_value_t {
     using Float = double;
     using Str = my::string;
     using List = my::vector<value_t>;
-    using Map = std::map<value_t, value_t, MapKeyCmp>;
+    using Map = my::map<value_t, value_t, MapKeyCmp>;
 
     struct Lambda {
         uint64_t id;

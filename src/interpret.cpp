@@ -16,6 +16,7 @@
 #include <utils/min0.h>
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
+#include <utils/mystl/mymap.h>
 
 #include <cmath>
 #include <vector>
@@ -37,7 +38,7 @@ static uint64_t lambda_id = 1000;
 uint64_t builtin_lambda_id = 0;
 
 // associate type to subtypes (underlying type first), if any
-std::map<my::string, my::vector<my::string>> type_table = {
+my::map<my::string, my::vector<my::string>> type_table = {
         {"Bool", {}},
         {"Byte", {}},
         {"Int", {}},
@@ -296,7 +297,7 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
 
     /* Make sure there are no duplicate field */
     {
-        std::map<my::string, std::nullptr_t> prev_fields;
+        my::map<my::string, std::nullptr_t> prev_fields;
         for (const auto& field: structdef.fields) {
             unless (field.pair) continue;
             const auto& [_, field_name] = *field.pair;
@@ -390,11 +391,11 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
         }
     }
 
-    auto unique_enumerators = std::map<my::string, std::nullptr_t>();
+    auto unique_enumerators = my::map<my::string, std::nullptr_t>();
     // the set of all enum values
     auto enum_set = prim_value_t::List();
     // associates enumerate to enum value
-    auto enum_map = std::map<value_t, value_t, MapKeyCmp>();
+    auto enum_map = my::map<value_t, value_t, MapKeyCmp>();
     my::string enumerateCommonType = "";
 
     uint64_t i = 1;
@@ -736,7 +737,7 @@ value_t evaluateValue(const FunctionCall& fnCall, Environment* env) {
     const auto& function = std::get<prim_value_t::Lambda>(fnPrimValPtr->variant);
 
     /* recursive tail call elimination */
-    static auto savedCalledFns = std::map<uint64_t, BackupStack>{};
+    static auto savedCalledFns = my::map<uint64_t, BackupStack>{};
     if (savedCalledFns.contains(function.id)) {
         if (is_tailcallable && fnCall.arguments.size() == 0 && is_tailcallable->function == fnCall.function) {
             ::activeCallStack = savedCalledFns.at(function.id).activeCallStack;
@@ -797,7 +798,7 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
                 in which we resolve each flatten_args argument with respect with their associated environment,
                 and then bind each value to its argument-associated lambda parameter..
             */
-            auto parametersBinding = std::map<Environment::SymbolName, Environment::SymbolValue>{};
+            auto parametersBinding = my::map<Environment::SymbolName, Environment::SymbolValue>{};
             if (!lambda.variadicParameter && flattenArgs.size() != lambda.parameters.size()) {
                 ::activeCallStack.push_back(const_cast<LV2::Lambda*>(&lambda));
                 throw WrongNbOfArgsError(lambda.parameters, flattenArgs);

@@ -28,10 +28,11 @@
 #include <monlang-interpreter/builtin/prim_ctors.h>
 
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/mymap.h>
 
 #include <map>
 
-static const std::map<my::string, value_t>
+static const my::map<my::string, value_t>
 BUILTIN_TABLE __attribute__((init_priority(6000))) = {
     {"print", builtin::print},
     {"getline", builtin::getline},
