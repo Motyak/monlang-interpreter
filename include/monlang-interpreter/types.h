@@ -21,6 +21,7 @@
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
 #include <utils/mystl/mymap.h>
+#include <utils/mystl/myfunction.h>
 
 #include <variant>
 #include <cstdint>
@@ -69,7 +70,7 @@ struct prim_value_t {
     struct Lambda {
         uint64_t id;
         value_t requiredArgs;
-        std::function<value_t(const my::vector<FlattenArg>&)> stdfunc;
+        my::function<value_t(const my::vector<FlattenArg>&)> stdfunc;
     };
 
     using Variant = std::variant<
@@ -125,10 +126,10 @@ struct FieldLvalue {
 template <typename R>
 class thunk_t {
   protected:
-    std::function<R()> fn;
+    my::function<R()> fn;
 
   public:
-    thunk_t(std::function<R()> fn) : fn(std::move(fn)){}
+    thunk_t(my::function<R()> fn) : fn(std::move(fn)){}
     virtual R operator()();
 };
 
@@ -137,7 +138,7 @@ class thunk_with_memoization_t : public thunk_t<R> {
   public:
     std::optional<R> memoized;
 
-    thunk_with_memoization_t(std::function<R()> fn) : thunk_t<R>(std::move(fn)){}
+    thunk_with_memoization_t(my::function<R()> fn) : thunk_t<R>(std::move(fn)){}
     R operator()() override;
 };
 

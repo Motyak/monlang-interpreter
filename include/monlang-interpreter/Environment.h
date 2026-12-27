@@ -6,6 +6,7 @@
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
 #include <utils/mystl/mymap.h>
+#include <utils/mystl/myfunction.h>
 
 #include <functional>
 #include <variant>
@@ -17,7 +18,7 @@ class Environment {
     using Variable = value_t*;
     struct LabelToLvalue {
         thunk_t<value_t> value;
-        std::function<value_t*(/*subscripted*/bool)> lvalue;
+        my::function<value_t*(/*subscripted*/bool)> lvalue;
     };
 
     // argument passed by delayed value (lazy pass by value)
