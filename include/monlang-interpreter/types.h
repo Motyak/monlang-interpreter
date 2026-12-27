@@ -128,7 +128,7 @@ class thunk_t {
     std::function<R()> fn;
 
   public:
-    thunk_t(const std::function<R()>& fn) : fn(fn){}
+    thunk_t(std::function<R()> fn) : fn(std::move(fn)){}
     virtual R operator()();
 };
 
@@ -137,7 +137,7 @@ class thunk_with_memoization_t : public thunk_t<R> {
   public:
     std::optional<R> memoized;
 
-    thunk_with_memoization_t(const std::function<R()>& fn) : thunk_t<R>(fn){}
+    thunk_with_memoization_t(std::function<R()> fn) : thunk_t<R>(std::move(fn)){}
     R operator()() override;
 };
 
