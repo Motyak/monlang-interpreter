@@ -17,6 +17,7 @@
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
 #include <utils/mystl/mymap.h>
+#include <utils/mystl/myunordered_map.h>
 
 #include <cmath>
 #include <vector>
@@ -737,7 +738,7 @@ value_t evaluateValue(const FunctionCall& fnCall, Environment* env) {
     const auto& function = std::get<prim_value_t::Lambda>(fnPrimValPtr->variant);
 
     /* recursive tail call elimination */
-    static auto savedCalledFns = my::map<uint64_t, BackupStack>{};
+    static auto savedCalledFns = my::unordered_map<uint64_t, BackupStack>{};
     if (savedCalledFns.contains(function.id)) {
         if (is_tailcallable && fnCall.arguments.size() == 0 && is_tailcallable->function == fnCall.function) {
             ::activeCallStack = savedCalledFns.at(function.id).activeCallStack;
@@ -798,7 +799,7 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
                 in which we resolve each flatten_args argument with respect with their associated environment,
                 and then bind each value to its argument-associated lambda parameter..
             */
-            auto parametersBinding = my::map<Environment::SymbolName, Environment::SymbolValue>{};
+            auto parametersBinding = my::unordered_map<Environment::SymbolName, Environment::SymbolValue>{};
             if (!lambda.variadicParameter && flattenArgs.size() != lambda.parameters.size()) {
                 ::activeCallStack.push_back(const_cast<LV2::Lambda*>(&lambda));
                 throw WrongNbOfArgsError(lambda.parameters, flattenArgs);

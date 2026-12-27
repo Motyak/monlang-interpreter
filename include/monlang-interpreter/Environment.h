@@ -5,7 +5,7 @@
 
 #include <utils/mystl/mystring.h>
 #include <utils/mystl/myvector.h>
-#include <utils/mystl/mymap.h>
+#include <utils/mystl/myunordered_map.h>
 #include <utils/mystl/myfunction.h>
 
 #include <functional>
@@ -39,7 +39,7 @@ class Environment {
         PassByDelay,
         VariadicArguments
     >;
-    my::map<SymbolName, SymbolValue> symbolTable = {};
+    my::unordered_map<SymbolName, SymbolValue> symbolTable = {};
 
     Environment* enclosingEnv = nullptr;
 
