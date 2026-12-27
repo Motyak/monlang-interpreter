@@ -19,10 +19,10 @@
 #include <monlang-LV2/ast/expr/FunctionCall.h>
 
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #include <variant>
 #include <cstdint>
-#include <vector>
 #include <map>
 #include <functional>
 #include <optional>
@@ -62,13 +62,13 @@ struct prim_value_t {
     using Int = int64_t;
     using Float = double;
     using Str = my::string;
-    using List = std::vector<value_t>;
+    using List = my::vector<value_t>;
     using Map = std::map<value_t, value_t, MapKeyCmp>;
 
     struct Lambda {
         uint64_t id;
         value_t requiredArgs;
-        std::function<value_t(const std::vector<FlattenArg>&)> stdfunc;
+        std::function<value_t(const my::vector<FlattenArg>&)> stdfunc;
     };
 
     using Variant = std::variant<
@@ -106,7 +106,7 @@ struct struct_value_t {
         my::string name;
         value_t val;
     };
-    std::vector<Field> fields;
+    my::vector<Field> fields;
 };
 
 struct enum_value_t {

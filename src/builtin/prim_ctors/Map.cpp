@@ -8,6 +8,7 @@
 #include <utils/variant-utils.h>
 #include <utils/vec-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if(!(x))
 
@@ -16,7 +17,7 @@ extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 const value_t builtin::prim_ctor::Map __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ZERO,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         prim_value_t::Map res;
         for (auto arg: args) {
             auto argVal = evaluateValue(arg.expr, arg.env);

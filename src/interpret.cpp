@@ -15,6 +15,7 @@
 #include <utils/abs63.h>
 #include <utils/min0.h>
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #include <cmath>
 #include <vector>
@@ -26,17 +27,17 @@
 /* set by a "main.cpp", otherwise default values */
 my::string ARG0;
 my::string SRCNAME;
-std::vector<my::string> SRC_ARGS;
+my::vector<my::string> SRC_ARGS;
 bool INTERACTIVE_MODE = false;
 
-thread_local std::vector<Expression> activeCallStack;
+thread_local my::vector<Expression> activeCallStack;
 static bool top_level_stmt = true;
 static std::optional<FunctionCall> is_tailcallable;
 static uint64_t lambda_id = 1000;
 uint64_t builtin_lambda_id = 0;
 
 // associate type to subtypes (underlying type first), if any
-std::map<my::string, std::vector<my::string>> type_table = {
+std::map<my::string, my::vector<my::string>> type_table = {
         {"Bool", {}},
         {"Byte", {}},
         {"Int", {}},
@@ -63,7 +64,7 @@ namespace LV2 {using Lambda = Lambda;}
 namespace {
     struct BackupStack {
         jmp_buf jmpBuf;
-        std::vector<Expression> activeCallStack;
+        my::vector<Expression> activeCallStack;
     };
 }
 
@@ -121,8 +122,8 @@ value_t* evaluateLvalue(const Lvalue& lvalue, Environment* env, bool subscripted
 // calculate typelist's first common subtype
 // operate recursively on subtypeCandidates (row by row, from left to right)
 static my::string calculateCommonSubtype(
-        const std::vector<my::string>& typelist,
-        const std::vector<my::string>& subtypeCandidates)
+        const my::vector<my::string>& typelist,
+        const my::vector<my::string>& subtypeCandidates)
 {
     if (typelist.empty() || subtypeCandidates.empty()) {
         return ""; // no common subtype
@@ -185,7 +186,7 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
         }
     }
 
-    auto subtypes = std::vector<my::string>{};
+    auto subtypes = my::vector<my::string>{};
     // remove duplicates in typelist
     for (const auto& subtype: typedef_.subtypes) {
         bool already_there = false;
@@ -250,7 +251,7 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
     auto lambdaVal = prim_value_t::Lambda{
         lambda_id++,
         underlyingCtor->requiredArgs,
-        [typeTag, underlyingCtor](const std::vector<FlattenArg>& args) -> value_t {
+        [typeTag, underlyingCtor](const my::vector<FlattenArg>& args) -> value_t {
             auto underlyingVal = underlyingCtor->stdfunc(args);
             underlyingVal = rec_unwrap_typeval(underlyingVal); // no need to store intermediate type_value_t..
             //                                                    ..because we can find them in type table
@@ -307,7 +308,7 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
         }
     }
 
-    std::vector<my::string> ctorTypes;
+    my::vector<my::string> ctorTypes;
     for (const auto& field: structdef.fields) {
         unless (field.pair) continue;
         auto& [field_type, field_name] = *field.pair;
@@ -324,13 +325,13 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
     auto structCtor = prim_value_t::Lambda{
         lambda_id++,
         new_ prim_value_t{static_cast<prim_value_t::Int>(ctorTypes.size())},
-        [structdef, ctorTypes](const std::vector<FlattenArg>& args) -> value_t {
+        [structdef, ctorTypes](const my::vector<FlattenArg>& args) -> value_t {
             if (args.size() != ctorTypes.size()){
                 ::activeCallStack.push_back(const_cast<Symbol*>(&structdef.struct_));
                 throw StructWrongNbOfArgsError(ctorTypes, args);
             }
 
-            auto fields = std::vector<struct_value_t::Field>();
+            auto fields = my::vector<struct_value_t::Field>();
             for (size_t i = 0; i < args.size(); ++i) {
                 const auto& arg = args[i]; // TODO: ok?
                 auto argVal = evaluateValue(arg.expr, arg.env);
@@ -441,7 +442,7 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
     auto enumCtor = prim_value_t::Lambda{
         lambda_id++,
         IntConst::ONE,
-        [enumdef, enum_map](const std::vector<FlattenArg>& args) -> value_t {
+        [enumdef, enum_map](const my::vector<FlattenArg>& args) -> value_t {
             unless (args.size() == 1) throw InterpretError("enum ctor takes 1 arg");
             auto arg = args.at(0);
             auto argVal = evaluateValue(arg.expr, arg.env);
@@ -701,7 +702,7 @@ value_t evaluateValue(const FunctionCall& fnCall, Environment* env) {
         all arguments, whether from a "single" or a "variadic arguments",
         are concatenated together
     */
-    std::vector<FlattenArg> flattenArgs;
+    my::vector<FlattenArg> flattenArgs;
     for (auto arg: fnCall.arguments) {
         /* handle "variadic arguments" argument */
         /* breakable block */for (int z = 1; z <= 1; ++z)
@@ -790,7 +791,7 @@ value_t evaluateValue(const LV2::Lambda& lambda, Environment* env) {
     auto lambdaVal = prim_value_t::Lambda{
         lambda_id++,
         new_ prim_value_t{Int(lambda.parameters.size())},
-        [envAtCreation, lambda](const std::vector<FlattenArg>& flattenArgs) -> value_t {
+        [envAtCreation, lambda](const my::vector<FlattenArg>& flattenArgs) -> value_t {
             /*
                 create a temporary new_ environment, based on the captured-one,
                 in which we resolve each flatten_args argument with respect with their associated environment,
@@ -1344,7 +1345,7 @@ value_t evaluateValue(const SpecialSymbol& specialSymbol, const Environment* env
 
 static long long str2llong(const my::string& str, int base = 10) {
     try {
-        return std::stoll(str, nullptr, base);
+        return std::stoll((std::string)str, nullptr, base);
     }
     catch (const std::out_of_range&) {
         throw InterpretError("Numeral out of range");

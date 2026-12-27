@@ -9,6 +9,7 @@
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if (!(x))
 
@@ -28,7 +29,7 @@ extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 const value_t builtin::bitwise_not __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         unless (args.size() == 1) throw InterpretError("~() takes 1 arg");
 
         auto arg = args.at(0);

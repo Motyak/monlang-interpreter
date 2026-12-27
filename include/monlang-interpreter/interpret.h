@@ -40,12 +40,13 @@
 #include <monlang-LV2/ast/expr/Symbol.h>
 
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 using namespace LV2;
 
 extern my::string ARG0;
 extern my::string SRCNAME;
-extern std::vector<my::string> SRC_ARGS;
+extern my::vector<my::string> SRC_ARGS;
 extern bool INTERACTIVE_MODE;
 
 void interpretProgram(const Program&);

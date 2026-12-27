@@ -12,6 +12,7 @@
 #include <utils/vec-utils.h>
 #include <utils/mem-utils.h>
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if (!(x))
 
@@ -23,12 +24,12 @@ using Str = prim_value_t::Str;
 using List = prim_value_t::List;
 using Map = prim_value_t::Map;
 
-static value_t addByte(Byte firstArgValue, const std::vector<FlattenArg>& args);
-static value_t addInt(Int firstArgValue, const std::vector<FlattenArg>& args);
-static value_t addFloat(Float firstArgValue, const std::vector<FlattenArg>& args);
+static value_t addByte(Byte firstArgValue, const my::vector<FlattenArg>& args);
+static value_t addInt(Int firstArgValue, const my::vector<FlattenArg>& args);
+static value_t addFloat(Float firstArgValue, const my::vector<FlattenArg>& args);
 
-static value_t concatStr(const Str& firstArgValue, const std::vector<FlattenArg>& args);
-static value_t concatList(const List& firstArgValue, const std::vector<FlattenArg>& args);
+static value_t concatStr(const Str& firstArgValue, const my::vector<FlattenArg>& args);
+static value_t concatList(const List& firstArgValue, const my::vector<FlattenArg>& args);
 
 // special case for when lhs is a type_value_t based on List/Map
 // ..AND its ctor seems to be a tagging ctor (no required arg)
@@ -36,7 +37,7 @@ static value_t concatListFromTypeVal(
     const my::string& typeTag,
     const FlattenArg& firstArg,
     const List& firstArgValue,
-    const std::vector<FlattenArg>& args
+    const my::vector<FlattenArg>& args
 );
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
@@ -44,7 +45,7 @@ extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 const value_t builtin::op::plus __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         unless (args.size() >= 2) throw InterpretError("+() takes 2+ args");
 
         auto firstArg = args.at(0);
@@ -63,7 +64,7 @@ const value_t builtin::op::plus __attribute__((init_priority(3000))) = new_ prim
         if (firstArgPrimValuePtr == nullptr) {
             throw InterpretError("+() first arg cannot be $nil");
         }
-        auto otherArgs = std::vector<FlattenArg>{args.begin() + 1, args.end()};
+        auto otherArgs = my::vector<FlattenArg>{args.begin() + 1, args.end()};
 
         // dispatch impl based on first argument type
         return std::visit(overload{
@@ -83,7 +84,7 @@ const value_t builtin::op::plus __attribute__((init_priority(3000))) = new_ prim
     }
 }};
 
-static value_t addByte(Byte firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t addByte(Byte firstArgValue, const my::vector<FlattenArg>& args) {
     auto sum = firstArgValue;
 
     for (auto arg: args) {
@@ -97,7 +98,7 @@ static value_t addByte(Byte firstArgValue, const std::vector<FlattenArg>& args) 
     return new_ prim_value_t{sum};
 }
 
-static value_t addInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t addInt(Int firstArgValue, const my::vector<FlattenArg>& args) {
     auto sum = firstArgValue;
 
     for (auto arg: args) {
@@ -111,7 +112,7 @@ static value_t addInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
     return new_ prim_value_t{sum};
 }
 
-static value_t addFloat(Float firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t addFloat(Float firstArgValue, const my::vector<FlattenArg>& args) {
     auto sum = firstArgValue;
 
     for (auto arg: args) {
@@ -125,7 +126,7 @@ static value_t addFloat(Float firstArgValue, const std::vector<FlattenArg>& args
     return new_ prim_value_t{sum};
 }
 
-static value_t concatStr(const Str& firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t concatStr(const Str& firstArgValue, const my::vector<FlattenArg>& args) {
     auto res = firstArgValue;
 
     for (auto arg: args) {
@@ -137,7 +138,7 @@ static value_t concatStr(const Str& firstArgValue, const std::vector<FlattenArg>
     return new_ prim_value_t{res};
 }
 
-static value_t concatList(const List& firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t concatList(const List& firstArgValue, const my::vector<FlattenArg>& args) {
     List res = firstArgValue;
 
     for (auto arg: args) {
@@ -155,7 +156,7 @@ static value_t concatListFromTypeVal(
     const my::string& typeTag,
     const FlattenArg& firstArg,
     const List& firstArgValue,
-    const std::vector<FlattenArg>& args
+    const my::vector<FlattenArg>& args
 )
 {
     value_t val = concatList(firstArgValue, args);

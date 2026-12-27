@@ -9,11 +9,12 @@
 #include <monlang-LV2/ast/Expression.h>
 
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #include <exception>
 #include <vector>
 
-extern thread_local std::vector<Expression> activeCallStack;
+extern thread_local my::vector<Expression> activeCallStack;
 
 #define InterpretError(msg) InterpretError{__FILE__, __LINE__, new my::string(msg)}
 
@@ -52,7 +53,7 @@ extern thread_local std::vector<Expression> activeCallStack;
 
 class InterpretError : public std::exception {
   public:
-    std::vector<Expression> callStack;
+    my::vector<Expression> callStack;
     my::string msg;
 
     // we use my::string* to avoid allocating strings on the stack where we throw err

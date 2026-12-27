@@ -10,6 +10,7 @@
 #include <utils/variant-utils.h>
 #include <utils/vec-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if (!(x))
 
@@ -21,13 +22,13 @@ using Str = prim_value_t::Str;
 using List = prim_value_t::List;
 using Map = prim_value_t::Map;
 
-static value_t mulInt(Int firstArgValue, prim_value_t* secondArgValue, const std::vector<FlattenArg>& args);
-static value_t mulByte(Byte firstArgValue, const std::vector<FlattenArg>& args);
-static value_t mulFloat(Float firstArgValue, const std::vector<FlattenArg>& args);
+static value_t mulInt(Int firstArgValue, prim_value_t* secondArgValue, const my::vector<FlattenArg>& args);
+static value_t mulByte(Byte firstArgValue, const my::vector<FlattenArg>& args);
+static value_t mulFloat(Float firstArgValue, const my::vector<FlattenArg>& args);
 
-static value_t buildStr(const Str& firstArgValue, const std::vector<FlattenArg>& args);
+static value_t buildStr(const Str& firstArgValue, const my::vector<FlattenArg>& args);
 static value_t buildStr(Int firstArgValue, const Str& secondArgValue);
-static value_t buildList(const List& firstArgValue, const std::vector<FlattenArg>& args);
+static value_t buildList(const List& firstArgValue, const my::vector<FlattenArg>& args);
 static value_t buildList(Int firstArgValue, const List& secondArgValue);
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
@@ -35,7 +36,7 @@ extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 const value_t builtin::op::mul __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         unless (args.size() >= 2) throw InterpretError("*() takes 2+ args");
 
         auto firstArg = args.at(0);
@@ -49,7 +50,7 @@ const value_t builtin::op::mul __attribute__((init_priority(3000))) = new_ prim_
         if (firstArgPrimValuePtr == nullptr) {
             throw InterpretError("*() first arg cannot be $nil");
         }
-        auto otherArgs = std::vector<FlattenArg>{args.begin() + 1, args.end()};
+        auto otherArgs = my::vector<FlattenArg>{args.begin() + 1, args.end()};
 
         // dispatch impl based on first argument type
         return std::visit(overload{
@@ -67,7 +68,7 @@ const value_t builtin::op::mul __attribute__((init_priority(3000))) = new_ prim_
                 if (secondArgPrimValuePtr == nullptr) {
                     throw InterpretError("*(<Int>, <..>) second arg cannot be $nil");
                 }
-                auto otherOtherArgs = std::vector<FlattenArg>{otherArgs.begin() + 1, otherArgs.end()};
+                auto otherOtherArgs = my::vector<FlattenArg>{otherArgs.begin() + 1, otherArgs.end()};
                 if (otherOtherArgs.empty()) {
                     if (std::holds_alternative<Str>(secondArgPrimValuePtr->variant)) {
                         return buildStr(int_, std::get<Str>(secondArgPrimValuePtr->variant));
@@ -92,7 +93,7 @@ const value_t builtin::op::mul __attribute__((init_priority(3000))) = new_ prim_
     }
 }};
 
-static value_t mulByte(Byte firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t mulByte(Byte firstArgValue, const my::vector<FlattenArg>& args) {
     Int res = firstArgValue;
 
     for (auto arg: args) {
@@ -106,7 +107,7 @@ static value_t mulByte(Byte firstArgValue, const std::vector<FlattenArg>& args) 
     return new_ prim_value_t{Byte(res)};
 }
 
-static value_t mulInt(Int firstArgValue, prim_value_t* secondArgValue, const std::vector<FlattenArg>& args) {
+static value_t mulInt(Int firstArgValue, prim_value_t* secondArgValue, const my::vector<FlattenArg>& args) {
     Int res = firstArgValue * builtin::prim_ctor::Int_(secondArgValue);
     safe_pop_back(::activeCallStack); // from before mulInt() call
 
@@ -121,7 +122,7 @@ static value_t mulInt(Int firstArgValue, prim_value_t* secondArgValue, const std
     return new_ prim_value_t{res};
 }
 
-static value_t mulFloat(Float firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t mulFloat(Float firstArgValue, const my::vector<FlattenArg>& args) {
     auto res = firstArgValue;
 
     for (auto arg: args) {
@@ -135,7 +136,7 @@ static value_t mulFloat(Float firstArgValue, const std::vector<FlattenArg>& args
     return new_ prim_value_t{res};
 }
 
-static value_t buildStr(const Str& firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t buildStr(const Str& firstArgValue, const my::vector<FlattenArg>& args) {
     auto multiplier = Int(1);
     for (auto arg: args) {
         auto argValue = evaluateValue(arg.expr, arg.env);
@@ -155,7 +156,7 @@ static value_t buildStr(Int firstArgValue, const Str& secondArgValue) {
     return new_ prim_value_t{res};
 }
 
-static value_t buildList(const List& firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t buildList(const List& firstArgValue, const my::vector<FlattenArg>& args) {
     auto multiplier = Int(1);
     for (auto arg: args) {
         auto argValue = evaluateValue(arg.expr, arg.env);

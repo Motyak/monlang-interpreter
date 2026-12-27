@@ -10,16 +10,17 @@
 #include <utils/assert-utils.h>
 #include <utils/mem-utils.h>
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if (!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
-extern std::map<my::string, std::vector<my::string>> type_table; // defined in src/interpret.cpp
+extern std::map<my::string, my::vector<my::string>> type_table; // defined in src/interpret.cpp
 
 const value_t builtin::op::is __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         unless (args.size() == 2) throw InterpretError("is() takes 2 argument");
         auto rhs = args.at(1);
         auto rhsVal = evaluateValue(rhs.expr, rhs.env);

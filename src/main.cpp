@@ -13,6 +13,7 @@
 #include <utils/env-utils.h>
 #include <utils/args-utils.h>
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 #ifdef TOGGLE_IOPERF
 #include <utils/ioperf.h> // fix blocking I/O with socat
 #endif
@@ -41,7 +42,7 @@ int main(int argc, char* argv[])
     }
 
     ARG0 = argv[0];
-    std::vector<my::string> ARGS;
+    my::vector<my::string> ARGS;
     if ((argc >= 2 && argv[1] == "--"s) || (argc >= 3 && argv[2] == "--"s)) {
         ARGS = split_args_in_two(argc, argv, "--").first;
         SRC_ARGS = split_args_in_two(argc, argv, "--").second;
@@ -68,7 +69,7 @@ int main(int argc, char* argv[])
 }
 
 static void reportCallStack(
-    const std::vector<Expression>& callStack,
+    const my::vector<Expression>& callStack,
     const Tokens&,
     const my::string& filename = "<str>"
 );
@@ -260,13 +261,13 @@ int embed_main(int argc, char* argv[]) {
 }
 
 static void reportCallStack(
-    const std::vector<Expression>& callStack,
+    const my::vector<Expression>& callStack,
     const Tokens& tokens,
     const my::string& filename
 )
 {
     // maps fnName to token location in source
-    std::vector<std::pair<my::string, my::string>>
+    my::vector<std::pair<my::string, my::string>>
     fixedCallStack; // for reporting
 
     auto prevIterFnName = my::string("<program>");
@@ -274,8 +275,8 @@ static void reportCallStack(
         auto token = tokens.get(token_id(expr));
         auto fnName = prevIterFnName;
         auto tokenLocation = filename
-                + ":" + std::to_string(token.start.line)
-                + ":" + std::to_string(token.start.column);
+                + ":" + (my::string)std::to_string(token.start.line)
+                + ":" + (my::string)std::to_string(token.start.column);
         fixedCallStack.push_back({fnName, tokenLocation});
 
         // setup prevIterFnName for next iteration

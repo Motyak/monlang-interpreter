@@ -4,6 +4,7 @@
 #include <monlang-interpreter/types.h>
 
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #include <functional>
 #include <variant>
@@ -26,7 +27,7 @@ class Environment {
     using PassByDelay = PassByDelay_Variant*;
     using PassByRef = LabelToLvalue;
 
-    using VariadicArguments = std::vector<FlattenArg>;
+    using VariadicArguments = my::vector<FlattenArg>;
 
     using SymbolName = my::string;
     using SymbolValue = std::variant<

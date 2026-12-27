@@ -10,6 +10,7 @@
 #include <utils/variant-utils.h>
 #include <utils/vec-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if (!(x))
 
@@ -21,15 +22,15 @@ using Str = prim_value_t::Str;
 using List = prim_value_t::List;
 using Map = prim_value_t::Map;
 
-static value_t rightshiftByte(Byte firstArgValue, const std::vector<FlattenArg>& args);
-static value_t rightshiftInt(Int firstArgValue, const std::vector<FlattenArg>& args);
+static value_t rightshiftByte(Byte firstArgValue, const my::vector<FlattenArg>& args);
+static value_t rightshiftInt(Int firstArgValue, const my::vector<FlattenArg>& args);
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
 const value_t builtin::op::rightshift __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::TWO,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         unless (args.size() >= 2) throw InterpretError(">>() takes 2+ args");
 
         auto firstArg = args.at(0);
@@ -43,7 +44,7 @@ const value_t builtin::op::rightshift __attribute__((init_priority(3000))) = new
         if (firstArgPrimValuePtr == nullptr) {
             throw InterpretError(">>() first arg cannot be $nil");
         }
-        auto otherArgs = std::vector<FlattenArg>{args.begin() + 1, args.end()};
+        auto otherArgs = my::vector<FlattenArg>{args.begin() + 1, args.end()};
 
         // dispatch impl based on first argument type
         return std::visit(overload{
@@ -61,7 +62,7 @@ const value_t builtin::op::rightshift __attribute__((init_priority(3000))) = new
     }
 }};
 
-static value_t rightshiftByte(Byte firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t rightshiftByte(Byte firstArgValue, const my::vector<FlattenArg>& args) {
     auto res = Int(firstArgValue);
 
     for (auto arg: args) {
@@ -75,7 +76,7 @@ static value_t rightshiftByte(Byte firstArgValue, const std::vector<FlattenArg>&
     return new_ prim_value_t{Byte(res)};
 }
 
-static value_t rightshiftInt(Int firstArgValue, const std::vector<FlattenArg>& args) {
+static value_t rightshiftInt(Int firstArgValue, const my::vector<FlattenArg>& args) {
     auto res = firstArgValue;
 
     for (auto arg: args) {

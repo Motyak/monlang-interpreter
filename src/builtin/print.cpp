@@ -12,10 +12,10 @@
 #include <utils/str-utils.h>
 #include <utils/mem-utils.h>
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #include <iostream>
 #include <iomanip>
-#include <vector>
 #include <limits>
 
 static void print(const value_t&, std::ostream& = std::cout, bool shouldQuot = false);
@@ -29,7 +29,7 @@ extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 const value_t builtin::print __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ZERO,
-    [](const std::vector<FlattenArg>& varargs) -> value_t {
+    [](const my::vector<FlattenArg>& varargs) -> value_t {
         LOOP for (auto arg: varargs) {
             if (!__first_it) {
                 std::cout << " ";
@@ -209,7 +209,7 @@ static void print(const enum_value_t& enum_val, std::ostream& out, bool shouldQu
     }
 }
 
-void builtin::print_(const std::vector<value_t>& varargs, std::ostream& out) {
+void builtin::print_(const my::vector<value_t>& varargs, std::ostream& out) {
     LOOP for (auto arg: varargs) {
         if (!__first_it) {
             out << " ";
@@ -220,7 +220,7 @@ void builtin::print_(const std::vector<value_t>& varargs, std::ostream& out) {
     out << std::endl;
 };
 
-void builtin::putstr_(const std::vector<value_t>& varargs, std::ostream& out) {
+void builtin::putstr_(const my::vector<value_t>& varargs, std::ostream& out) {
     LOOP for (auto arg: varargs) {
         if (!__first_it) {
             out << " ";

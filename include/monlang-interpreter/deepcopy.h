@@ -10,6 +10,7 @@
 #include <utils/variant-utils.h>
 #include <utils/assert-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/myvector.h>
 
 static value_t deepcopy(prim_value_t*);
 static value_t deepcopy(type_value_t*);
@@ -63,7 +64,7 @@ static value_t deepcopy(type_value_t* type_val) {
 }
 
 static value_t deepcopy(struct_value_t* struct_val) {
-    auto fields = std::vector<struct_value_t::Field>();
+    auto fields = my::vector<struct_value_t::Field>();
     for (const auto& field: struct_val->fields) {
         fields.push_back(
             struct_value_t::Field{

@@ -4,7 +4,8 @@
 #include <monlang-interpreter/types.h>
 #include <monlang-LV2/ast/Lvalue.h>
 
-#include <vector>
+#include <utils/mystl/myvector.h>
+
 #include <any>
 
 class PathResolution {
@@ -12,7 +13,7 @@ class PathResolution {
     Lvalue path;
     Environment* pathValuesEnv = nullptr;
 
-    using PathValues = std::vector<std::any>;
+    using PathValues = my::vector<std::any>;
     PathValues pathValues;
 
     int nthSubscript = int(); // start at zero

@@ -10,6 +10,7 @@
 #include <utils/variant-utils.h>
 #include <utils/mem-utils.h>
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #define unless(x) if (!(x))
 
@@ -30,7 +31,7 @@ static auto PRIM_TYPE = std::map<my::string, prim_value_t*>{
 const value_t builtin::typefn __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
     IntConst::ONE,
-    [](const std::vector<FlattenArg>& args) -> value_t {
+    [](const my::vector<FlattenArg>& args) -> value_t {
         unless (args.size() == 1) throw InterpretError("$type() takes 1 arg");
         auto arg = args.at(0);
         auto argVal = evaluateValue(arg.expr, arg.env);

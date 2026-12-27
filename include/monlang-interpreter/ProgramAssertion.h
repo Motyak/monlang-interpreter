@@ -9,15 +9,16 @@
 #include <monlang-LV2/ast/Expression.h>
 
 #include <utils/mystl/mystring.h>
+#include <utils/mystl/myvector.h>
 
 #include <exception>
 #include <vector>
 
-extern thread_local std::vector<Expression> activeCallStack;
+extern thread_local my::vector<Expression> activeCallStack;
 
 class ProgramAssertion : public std::exception {
   public:
-    std::vector<Expression> callStack;
+    my::vector<Expression> callStack;
     my::string msg;
 
     ProgramAssertion(my::string msg = "")
