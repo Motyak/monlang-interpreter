@@ -3,8 +3,9 @@
 
 #include <monlang-interpreter/types.h>
 
+#include <utils/mystl/mystring.h>
+
 #include <functional>
-#include <string>
 #include <variant>
 #include <map>
 
@@ -27,7 +28,7 @@ class Environment {
 
     using VariadicArguments = std::vector<FlattenArg>;
 
-    using SymbolName = std::string;
+    using SymbolName = my::string;
     using SymbolValue = std::variant<
         ConstValue,
         Variable,

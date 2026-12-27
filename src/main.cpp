@@ -1,3 +1,4 @@
+#include <utils/instanciate_LinuxArena.h> // must be included first
 
 #include <monlang_parser.h>
 #include <monlang-interpreter/interpret.h>
@@ -11,6 +12,7 @@
 #include <utils/vec-utils.h>
 #include <utils/env-utils.h>
 #include <utils/args-utils.h>
+#include <utils/mystl/mystring.h>
 #ifdef TOGGLE_IOPERF
 #include <utils/ioperf.h> // fix blocking I/O with socat
 #endif
@@ -21,7 +23,6 @@ using namespace std::string_literals;
 #define unless(x) if(!(x))
 
 static auto ENV_SRCNAME = tryenv("SRCNAME"); // to override src name in traceback report
-#include <utils/instanciate_LinuxArena.h>
 
 [[noreturn]] int repl_main(int argc, char* argv[]);
 int stdinput_main(int argc, char* argv[]);
@@ -40,7 +41,7 @@ int main(int argc, char* argv[])
     }
 
     ARG0 = argv[0];
-    std::vector<std::string> ARGS;
+    std::vector<my::string> ARGS;
     if ((argc >= 2 && argv[1] == "--"s) || (argc >= 3 && argv[2] == "--"s)) {
         ARGS = split_args_in_two(argc, argv, "--").first;
         SRC_ARGS = split_args_in_two(argc, argv, "--").second;
@@ -69,7 +70,7 @@ int main(int argc, char* argv[])
 static void reportCallStack(
     const std::vector<Expression>& callStack,
     const Tokens&,
-    const std::string& filename = "<str>"
+    const my::string& filename = "<str>"
 );
 
 int repl_main(int argc, char* argv[]) {
@@ -165,7 +166,7 @@ int fileinput_main(int argc, char* argv[]) {
 
     SRCNAME = ENV_SRCNAME.value_or(filename);
 
-    std::string text;
+    my::string text;
     try {
         text = slurp_file(filename);
     }
@@ -261,14 +262,14 @@ int embed_main(int argc, char* argv[]) {
 static void reportCallStack(
     const std::vector<Expression>& callStack,
     const Tokens& tokens,
-    const std::string& filename
+    const my::string& filename
 )
 {
     // maps fnName to token location in source
-    std::vector<std::pair<std::string, std::string>>
+    std::vector<std::pair<my::string, my::string>>
     fixedCallStack; // for reporting
 
-    auto prevIterFnName = std::string("<program>");
+    auto prevIterFnName = my::string("<program>");
     for (auto expr: callStack) {
         auto token = tokens.get(token_id(expr));
         auto fnName = prevIterFnName;

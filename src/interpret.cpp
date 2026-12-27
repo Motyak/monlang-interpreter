@@ -14,6 +14,7 @@
 #include <utils/vec-utils.h>
 #include <utils/abs63.h>
 #include <utils/min0.h>
+#include <utils/mystl/mystring.h>
 
 #include <cmath>
 #include <vector>
@@ -23,9 +24,9 @@
 #define unless(x) if(!(x))
 
 /* set by a "main.cpp", otherwise default values */
-std::string ARG0;
-std::string SRCNAME;
-std::vector<std::string> SRC_ARGS;
+my::string ARG0;
+my::string SRCNAME;
+std::vector<my::string> SRC_ARGS;
 bool INTERACTIVE_MODE = false;
 
 thread_local std::vector<Expression> activeCallStack;
@@ -35,7 +36,7 @@ static uint64_t lambda_id = 1000;
 uint64_t builtin_lambda_id = 0;
 
 // associate type to subtypes (underlying type first), if any
-std::map<std::string, std::vector<std::string>> type_table = {
+std::map<my::string, std::vector<my::string>> type_table = {
         {"Bool", {}},
         {"Byte", {}},
         {"Int", {}},
@@ -119,9 +120,9 @@ value_t* evaluateLvalue(const Lvalue& lvalue, Environment* env, bool subscripted
 
 // calculate typelist's first common subtype
 // operate recursively on subtypeCandidates (row by row, from left to right)
-static std::string calculateCommonSubtype(
-        const std::vector<std::string>& typelist,
-        const std::vector<std::string>& subtypeCandidates)
+static my::string calculateCommonSubtype(
+        const std::vector<my::string>& typelist,
+        const std::vector<my::string>& subtypeCandidates)
 {
     if (typelist.empty() || subtypeCandidates.empty()) {
         return ""; // no common subtype
@@ -184,7 +185,7 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
         }
     }
 
-    auto subtypes = std::vector<std::string>{};
+    auto subtypes = std::vector<my::string>{};
     // remove duplicates in typelist
     for (const auto& subtype: typedef_.subtypes) {
         bool already_there = false;
@@ -194,7 +195,7 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
         subtypes.push_back(subtype.name);
     }
 
-    std::string commonSubtype;
+    my::string commonSubtype;
     {
         auto typeListLeftmost = subtypes.at(0);
         if (subtypes.size() == 1) {
@@ -265,7 +266,7 @@ void performStatement(const TypeDefinition& typedef_, Environment* env) {
     type_table[typeTag] = subtypes;
 }
 
-static value_t type_default_val(const std::string& type) {
+static value_t type_default_val(const my::string& type) {
     if (type == "_") return nil_value_t();
     if (builtin::op::is_(type, "Byte")) return new_ prim_value_t{prim_value_t::Byte(0)};
     if (builtin::op::is_(type, "Int")) return new_ prim_value_t{prim_value_t::Int(0)};
@@ -294,7 +295,7 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
 
     /* Make sure there are no duplicate field */
     {
-        std::map<std::string, std::nullptr_t> prev_fields;
+        std::map<my::string, std::nullptr_t> prev_fields;
         for (const auto& field: structdef.fields) {
             unless (field.pair) continue;
             const auto& [_, field_name] = *field.pair;
@@ -306,7 +307,7 @@ void performStatement(const StructDefinition& structdef, Environment* env) {
         }
     }
 
-    std::vector<std::string> ctorTypes;
+    std::vector<my::string> ctorTypes;
     for (const auto& field: structdef.fields) {
         unless (field.pair) continue;
         auto& [field_type, field_name] = *field.pair;
@@ -388,12 +389,12 @@ void performStatement(const EnumDefinition& enumdef, Environment* env) {
         }
     }
 
-    auto unique_enumerators = std::map<std::string, std::nullptr_t>();
+    auto unique_enumerators = std::map<my::string, std::nullptr_t>();
     // the set of all enum values
     auto enum_set = prim_value_t::List();
     // associates enumerate to enum value
     auto enum_map = std::map<value_t, value_t, MapKeyCmp>();
-    std::string enumerateCommonType = "";
+    my::string enumerateCommonType = "";
 
     uint64_t i = 1;
     for (const auto& enumVal: enumdef.enumValues) {
@@ -1268,7 +1269,7 @@ static value_t init_ENV_VARS() {
     extern char** environ;
     Map env_vars;
     for (char** entry_ptr = environ; *entry_ptr != nullptr; ++entry_ptr) {
-        auto entry = std::string(*entry_ptr);
+        auto entry = my::string(*entry_ptr);
         auto sep = entry.find("=");
         auto key = new_ prim_value_t{(Str)entry.substr(0, sep)};
         auto val = new_ prim_value_t{(Str)entry.substr(sep + 1)};
@@ -1341,7 +1342,7 @@ value_t evaluateValue(const SpecialSymbol& specialSymbol, const Environment* env
     throw InterpretError("Unbound symbol `" + specialSymbol.name + "`");
 }
 
-static long long str2llong(const std::string& str, int base = 10) {
+static long long str2llong(const my::string& str, int base = 10) {
     try {
         return std::stoll(str, nullptr, base);
     }

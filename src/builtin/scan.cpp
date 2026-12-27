@@ -9,6 +9,7 @@
 #include <utils/assert-utils.h>
 #include <utils/vec-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #define unless(x) if(!(x))
 
@@ -27,7 +28,7 @@ const value_t builtin::scan __attribute__((init_priority(3000))) = new_ prim_val
             throw InterpretError("scan() arg can't be negative");
         }
 
-        auto str = std::string(argInt, '\0');
+        auto str = my::string(argInt, '\0');
         std::cin.read(str.data(), argInt);
         str.resize(std::cin.gcount());
 

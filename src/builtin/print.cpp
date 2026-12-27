@@ -11,6 +11,7 @@
 #include <utils/assert-utils.h>
 #include <utils/str-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #include <iostream>
 #include <iomanip>
@@ -65,7 +66,7 @@ static void print(const value_t& val, std::ostream& out, bool shouldQuot) {
     }, val);
 }
 
-static std::string quote_str(const std::string& str) {
+static my::string quote_str(const my::string& str) {
     return "\"" +
     escape_newlines(
         escape_double_quotes(

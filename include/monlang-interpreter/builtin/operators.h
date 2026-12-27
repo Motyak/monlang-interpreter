@@ -9,6 +9,8 @@
 
 #include <monlang-interpreter/types.h>
 
+#include <utils/mystl/mystring.h>
+
 namespace builtin {
 namespace op {
 
@@ -31,8 +33,8 @@ namespace op {
 
     /* for internal use, not part of the builtin table */
 
-    bool is_(const value_t&, const std::string&);
-    bool is_(const std::string&, const std::string&);
+    bool is_(const value_t&, const my::string&);
+    bool is_(const my::string&, const my::string&);
 
 }} // end of builtin::op::
 

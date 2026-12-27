@@ -9,13 +9,14 @@
 #include <utils/assert-utils.h>
 #include <utils/variant-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #define unless(x) if (!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
 
 
-static auto PRIM_TYPE = std::map<std::string, prim_value_t*>{
+static auto PRIM_TYPE = std::map<my::string, prim_value_t*>{
     {"$nil", new_ prim_value_t{"$nil"}},
     {"Bool", new_ prim_value_t{"Bool"}},
     {"Int", new_ prim_value_t{"Int"}},

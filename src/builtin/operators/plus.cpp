@@ -11,6 +11,7 @@
 #include <utils/variant-utils.h>
 #include <utils/vec-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #define unless(x) if (!(x))
 
@@ -32,7 +33,7 @@ static value_t concatList(const List& firstArgValue, const std::vector<FlattenAr
 // special case for when lhs is a type_value_t based on List/Map
 // ..AND its ctor seems to be a tagging ctor (no required arg)
 static value_t concatListFromTypeVal(
-    const std::string& typeTag,
+    const my::string& typeTag,
     const FlattenArg& firstArg,
     const List& firstArgValue,
     const std::vector<FlattenArg>& args
@@ -48,7 +49,7 @@ const value_t builtin::op::plus __attribute__((init_priority(3000))) = new_ prim
 
         auto firstArg = args.at(0);
         auto firstArgValue = evaluateValue(firstArg.expr, firstArg.env);
-        std::optional<std::string> typeTag;
+        std::optional<my::string> typeTag;
         if (std::holds_alternative<type_value_t*>(firstArgValue)) {
             auto typeVal = std::get<type_value_t*>(firstArgValue);
             typeTag = typeVal->typeTag;
@@ -151,7 +152,7 @@ static value_t concatList(const List& firstArgValue, const std::vector<FlattenAr
 }
 
 static value_t concatListFromTypeVal(
-    const std::string& typeTag,
+    const my::string& typeTag,
     const FlattenArg& firstArg,
     const List& firstArgValue,
     const std::vector<FlattenArg>& args

@@ -8,6 +8,7 @@
 #include <monlang-interpreter/builtin/prim_ctors.h>
 
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #define unless(x) if (!(x))
 
@@ -18,7 +19,7 @@ const value_t builtin::die __attribute__((init_priority(3000))) = new_ prim_valu
     IntConst::ZERO,
     [] [[noreturn]] (const std::vector<FlattenArg>& args) -> value_t {
         unless (args.size() <= 1) throw InterpretError("die() takes at most 1 argument");
-        std::string msg;
+        my::string msg;
         if (args.size() == 1) {
             auto argVal = evaluateValue(args.at(0).expr, args.at(0).env);
             msg = builtin::prim_ctor::Str_(argVal);

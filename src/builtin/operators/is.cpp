@@ -9,11 +9,12 @@
 
 #include <utils/assert-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #define unless(x) if (!(x))
 
 extern uint64_t builtin_lambda_id; // defined in src/interpret.cpp
-extern std::map<std::string, std::vector<std::string>> type_table; // defined in src/interpret.cpp
+extern std::map<my::string, std::vector<my::string>> type_table; // defined in src/interpret.cpp
 
 const value_t builtin::op::is __attribute__((init_priority(3000))) = new_ prim_value_t{prim_value_t::Lambda{
     builtin_lambda_id++,
@@ -33,11 +34,11 @@ const value_t builtin::op::is __attribute__((init_priority(3000))) = new_ prim_v
     }
 }};
 
-bool builtin::op::is_(const value_t& lhs, const std::string& rhs) {
+bool builtin::op::is_(const value_t& lhs, const my::string& rhs) {
     return is_(typefn_(lhs), rhs);
 }
 
-bool builtin::op::is_(const std::string& lhs, const std::string& rhs) {
+bool builtin::op::is_(const my::string& lhs, const my::string& rhs) {
     if (lhs == rhs) {
         return true;
     }

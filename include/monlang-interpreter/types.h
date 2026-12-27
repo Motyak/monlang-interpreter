@@ -18,9 +18,10 @@
 #include <monlang-interpreter/MapKeyCmp.h>
 #include <monlang-LV2/ast/expr/FunctionCall.h>
 
+#include <utils/mystl/mystring.h>
+
 #include <variant>
 #include <cstdint>
-#include <string>
 #include <vector>
 #include <map>
 #include <functional>
@@ -60,7 +61,7 @@ struct prim_value_t {
     using Byte = uint8_t;
     using Int = int64_t;
     using Float = double;
-    using Str = std::string;
+    using Str = my::string;
     using List = std::vector<value_t>;
     using Map = std::map<value_t, value_t, MapKeyCmp>;
 
@@ -93,30 +94,30 @@ inline prim_value_t::Map asMap(const prim_value_t& val) {return std::get<prim_va
 inline prim_value_t::Lambda asLambda(const prim_value_t& val) {return std::get<prim_value_t::Lambda>(val.variant);}
 
 struct type_value_t {
-    std::string typeTag;
+    my::string typeTag;
     value_t underlyingVal;
 };
 
 struct struct_value_t {
-    std::string type;
+    my::string type;
 
     struct Field {
-        std::string type;
-        std::string name;
+        my::string type;
+        my::string name;
         value_t val;
     };
     std::vector<Field> fields;
 };
 
 struct enum_value_t {
-    std::string type;
+    my::string type;
     uint64_t ordinal; // used in MapKeyCmp and gt
-    std::string enumerator; // used in print()
+    my::string enumerator; // used in print()
     value_t enumerate;
 };
 
 struct FieldLvalue {
-    std::string type;
+    my::string type;
     value_t* lvalue;
 };
 

@@ -8,6 +8,7 @@
 
 #include <utils/assert-utils.h>
 #include <utils/mem-utils.h>
+#include <utils/mystl/mystring.h>
 
 #include <fstream>
 
@@ -37,7 +38,7 @@ const value_t builtin::slurpfile __attribute__((init_priority(3000))) = new_ pri
         if (!file.is_open()) {
             throw InterpretError("Can't open file `" + filename + "`");
         }
-        auto res = std::string(
+        auto res = my::string(
             std::istreambuf_iterator<char>(file),
             std::istreambuf_iterator<char>()
         );

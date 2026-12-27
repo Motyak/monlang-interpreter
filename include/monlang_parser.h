@@ -5,12 +5,13 @@
 #include <monlang-parser/Tokens.h>
 
 #include <utils/assert-utils.h>
+#include <utils/mystl/mystring.h>
 
 #include <string>
 
 using namespace LV2;
 
-Program parse(const std::string& text, Tokens* = nullptr);
+Program parse(const my::string& text, Tokens* = nullptr);
 
 // basically check if LV1 module is used, if so => ERR
 #ifdef AST_COMMON_H
